@@ -7,6 +7,13 @@ enum ProviderAPI: String, Codable, CaseIterable {
     var label: String { self == .anthropic ? "Anthropic Messages" : "OpenAI Responses" }
     var path: String { self == .anthropic ? "messages" : "responses" }
     var defaultBase: String { self == .anthropic ? "https://api.anthropic.com/v1" : "https://api.openai.com/v1" }
+
+    fileprivate func isDefaultService(_ url: URL?) -> Bool {
+        guard let url, let official = URL(string: defaultBase), url.hasSameProviderOrigin(as: official) else { return false }
+        var path = url.path(percentEncoded: true)
+        while path.last == "/" { path.removeLast() }
+        return path == official.path(percentEncoded: true)
+    }
 }
 
 struct Connection: Codable, Equatable {
@@ -33,8 +40,7 @@ struct Connection: Codable, Equatable {
     mutating func switchAPI(to next: ProviderAPI) {
         guard next != api else { return }
         let root = try? serviceURL()
-        if base.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
-            root?.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")) == api.defaultBase {
+        if base.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || api.isDefaultService(root) {
             base = next.defaultBase
             key = ""
         } else if let root { base = root.absoluteString }
@@ -87,7 +93,7 @@ struct ModelProvider: Identifiable, Codable, Equatable {
         switch host?.lowercased() {
         case "api.openai.com": return "OpenAI"
         case "api.anthropic.com": return "Anthropic"
-        default: return host ?? "自定义服务"
+        default: return host ?? String(localized: "自定义服务")
         }
     }
 }

@@ -4,6 +4,7 @@ packages:
     url: https://github.com/gonzalezreal/swift-markdown-ui.git
     exactVersion: 2.4.1
 options:
+  developmentLanguage: zh-Hans
   bundleIdPrefix: app.mypartner
   deploymentTarget:
     iOS: "17.0"

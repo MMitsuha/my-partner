@@ -108,16 +108,19 @@ struct ResponsesAgent {
         update(check)
 
         try Task.checkCancellation()
-        var toolInput: [Item] = [["role": "user", "content": "Call connection_probe once, then reply briefly with the returned value."]]
+        var toolInput: [Item] = [["role": "user", "content": "Call connection_probe once, then include its exact returned value in your final reply."]]
         let tools = [Self.tool("connection_probe", "Returns the connection test value.", fields: [:])]
         let probe = try await request(connection, input: toolInput, tools: tools) { _ in }
         guard probe.calls.count == 1, let call = probe.calls.first, call.name == "connection_probe" else {
             throw PartnerError("模型未返回预期的测试工具调用。")
         }
-        toolInput += probe.history + connection.api.toolResults([ToolResult(id: call.id, text: "pong")])
+        let marker = UUID().uuidString
+        toolInput += probe.history + connection.api.toolResults([ToolResult(id: call.id, text: marker)])
         try Task.checkCancellation()
         let final = try await request(connection, input: toolInput, tools: tools) { _ in }
-        _ = try final.requireText()
+        guard final.calls.isEmpty, try final.requireText().localizedCaseInsensitiveContains(marker) else {
+            throw PartnerError("模型未在最终回复中确认测试工具的结果。")
+        }
         check.toolsCompleted = true
         update(check)
     }
@@ -140,9 +143,9 @@ struct ResponsesAgent {
         return String(title.prefix(48))
     }
 
-    func reply(to history: [Message], memories: [Memory], using connection: Connection,
+    func reply(to history: [Message], memories: [Memory], using connection: Connection, files: AttachmentFiles,
                onText: @escaping @MainActor (String) -> Void) async throws -> Message {
-        var input: [Item] = history.map { ["role": $0.role, "content": $0.context] }
+        var input: [Item] = try history.map { try files.input(for: $0, api: connection.api) }
         if !memories.isEmpty {
             let data = try JSONEncoder().encode(memories.map(\.text))
             input.insert(["role": "user", "content": "我此前保存的偏好：" + String(decoding: data, as: UTF8.self)], at: 0)
@@ -153,13 +156,19 @@ struct ResponsesAgent {
         当前时刻 \(Date().ISO8601Format())，用户时区 \(TimeZone.current.identifier)。
         """
         var drafts: [ActionDraft] = []
+        var replyText = ""
         for _ in 0..<6 {
             try Task.checkCancellation()
-            let turn = try await request(connection, input: input, instructions: instructions, tools: Self.tools, onText: onText)
-            if turn.calls.isEmpty {
-                guard !turn.text.isEmpty || !drafts.isEmpty else { throw PartnerError("服务返回了空回复。") }
-                return Message(role: "assistant", text: turn.text, actions: drafts)
+            let prefix = replyText.isEmpty ? "" : replyText + "\n\n"
+            let turn = try await request(connection, input: input, instructions: instructions, tools: Self.tools) { partial in
+                if !partial.isEmpty { onText(prefix + partial) }
             }
+            if !turn.text.isEmpty { replyText = prefix + turn.text }
+            if turn.calls.isEmpty {
+                guard !replyText.isEmpty || !drafts.isEmpty else { throw PartnerError("服务返回了空回复。") }
+                return Message(role: "assistant", text: replyText, actions: drafts)
+            }
+            if !turn.text.isEmpty { await onText(replyText) }
             input += turn.history
             var results: [ToolResult] = []
             for call in turn.calls {

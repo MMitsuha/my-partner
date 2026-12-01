@@ -2,15 +2,22 @@ import SwiftUI
 
 @main
 struct PartnerApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var store = PartnerStore()
 
     var body: some Scene {
         WindowGroup {
             RootView(store: store)
-                .environment(\.locale, Locale(identifier: "zh_Hans"))
                 #if os(macOS)
                 .frame(minWidth: 720, minHeight: 520)
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+                    store.flushDraft()
+                }
                 #endif
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { store.retryLibraryLoad() }
+            else { store.flushDraft() }
         }
         #if os(macOS)
         .defaultSize(width: 940, height: 700)
@@ -47,12 +54,27 @@ struct RootView: View {
     @Bindable var store: PartnerStore
     @Environment(\.colorScheme) private var scheme
     var body: some View {
-        HStack(spacing: 0) {
-            #if os(macOS)
-            TopicList(store: store).frame(width: 211).background(Paper(dark: scheme == .dark).rail)
-            Divider()
-            #endif
-            ConversationView(store: store)
+        Group {
+            if let error = store.libraryLoadError {
+                ContentUnavailableView {
+                    Label("无法打开本机资料库", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(error.localizedDescription)
+                } actions: {
+                    Button("重新读取") { store.retryLibraryLoad() }
+                    if error is DecodingError {
+                        Button("保留原文件并新建资料库") { store.archiveUnreadableLibrary() }
+                    }
+                }
+            } else {
+                HStack(spacing: 0) {
+                    #if os(macOS)
+                    TopicList(store: store).frame(width: 211).background(Paper(dark: scheme == .dark).rail)
+                    Divider()
+                    #endif
+                    ConversationView(store: store)
+                }
+            }
         }
         .background(Paper(dark: scheme == .dark).page)
         .tint(Paper(dark: scheme == .dark).rust)
@@ -86,9 +108,9 @@ struct TopicList: View {
             Text("最近聊过").font(.caption).foregroundStyle(.secondary)
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(store.library.conversations.filter { !$0.messages.isEmpty || !$0.draft.isEmpty }) { chat in
+                    ForEach(store.library.conversations.filter { !$0.isBlank }) { chat in
                         Button { store.select(chat.id) } label: {
-                            Text(chat.title).lineLimit(2).multilineTextAlignment(.leading)
+                            Text(chat.messages.isEmpty ? String(localized: "新的话题") : chat.title).lineLimit(2).multilineTextAlignment(.leading)
                                 .padding(8).frame(maxWidth: .infinity, alignment: .leading)
                                 .background(chat.id == store.current.id ? Color.primary.opacity(0.07) : .clear, in: RoundedRectangle(cornerRadius: 8))
                         }

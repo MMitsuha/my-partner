@@ -32,7 +32,10 @@ private final class AnthropicFixture: URLProtocol {
                 XCTAssertEqual(results.compactMap { $0["tool_use_id"] as? String }, calls.compactMap { $0["id"] as? String })
                 XCTAssertEqual(messages.last?["role"] as? String, "user")
                 XCTAssertTrue(results.allSatisfy { $0["type"] as? String == "tool_result" })
-                try send(["type": "message", "stop_reason": "end_turn", "content": [["type": "text", "text": "操作待确认"]]])
+                let text = calls.first?["name"] as? String == "connection_probe"
+                    ? try XCTUnwrap(results.first?["content"] as? String)
+                    : "操作待确认"
+                try send(["type": "message", "stop_reason": "end_turn", "content": [["type": "text", "text": text]]])
             } else if let tools = body["tools"] as? [Item] {
                 let probe = tools.first?["name"] as? String == "connection_probe"
                 if !probe { XCTAssertNotNil(body["system"]) }
@@ -101,7 +104,8 @@ final class AnthropicMessagesTests: XCTestCase {
         try await agent.testConnection(connection) { check = $0 }
         XCTAssertTrue(check.receivedText && check.receivedStream && check.toolsCompleted)
         let chat = Conversation(messages: [Message(role: "user", text: "旅行计划")])
-        let reply = try await agent.reply(to: chat.messages, memories: [], using: connection) { _ in }
+        let reply = try await agent.reply(to: chat.messages, memories: [], using: connection,
+                                        files: AttachmentFiles(directory: .temporaryDirectory)) { _ in }
         XCTAssertEqual(reply.text, "操作待确认")
         XCTAssertEqual(reply.actions.map(\.kind), [.memory, .reminder])
         let title = try await agent.conversationTitle(for: chat, using: connection)

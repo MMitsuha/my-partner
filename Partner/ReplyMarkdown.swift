@@ -3,9 +3,10 @@ import SwiftUI
 
 struct ReplyMarkdown: View, Equatable {
     let source: String
+    var role = "assistant"
 
     var body: some View {
-        Markdown(Self.content(for: source))
+        Markdown(Self.content(for: source, role: role))
             .markdownSoftBreakMode(.lineBreak)
             .markdownTextStyle(\.strong) { FontWeight(.bold) }
             .markdownBlockStyle(\.codeBlock) { block in
@@ -29,8 +30,8 @@ struct ReplyMarkdown: View, Equatable {
             .textSelection(.enabled)
     }
 
-    static func content(for source: String) -> MarkdownContent {
-        guard source.contains(#"\*\*"#),
+    static func content(for source: String, role: String = "assistant") -> MarkdownContent {
+        guard role == "assistant", source.contains(#"\*\*"#),
               let spans = try? AttributedString(markdown: source, options: .init(appliesSourcePositionAttributes: true))
         else { return MarkdownContent(source) }
 

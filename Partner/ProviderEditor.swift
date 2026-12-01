@@ -95,8 +95,9 @@ struct ProviderEditor: View {
                 }
             } catch {
                 guard testID == id, !Task.isCancelled else { return }
-                let context = check.receivedText ? "工具测试失败" : "连接测试失败"
-                testError = "\(context)：\(error.localizedDescription)"
+                testError = check.receivedText
+                    ? String(localized: "工具测试失败：\(error.localizedDescription)")
+                    : String(localized: "连接测试失败：\(error.localizedDescription)")
             }
             if testID == id { testID = nil }
         }

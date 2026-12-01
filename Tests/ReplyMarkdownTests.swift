@@ -2,12 +2,20 @@ import XCTest
 @testable import Partner
 
 final class ReplyMarkdownTests: XCTestCase {
+    func testUserMarkdownPreservesEscapedStrongAlongsideRealEmphasis() {
+        let source = #"Show \*\*literal\*\* and **bold**."#
+        let html = ReplyMarkdown.content(for: source, role: "user").renderHTML()
+        XCTAssertTrue(html.contains("Show **literal** and <strong>bold</strong>."), html)
+    }
+
     func testNormalAndEscapedStrongAfterStreamingDelimitersClose() {
         for delimiter in ["**", #"\*\*"#] {
             let prefix = "普通 " + delimiter + "text"
             XCTAssertFalse(ReplyMarkdown.content(for: prefix).renderHTML().contains("<strong>"))
-            let html = ReplyMarkdown.content(for: prefix + delimiter + " 👋").renderHTML()
+            let completed = prefix + delimiter + " 👋"
+            let html = ReplyMarkdown.content(for: completed).renderHTML()
             XCTAssertTrue(html.contains("普通 <strong>text</strong> 👋"), html)
+            XCTAssertEqual(ReplyMarkdown.content(for: completed, role: "assistant").renderHTML(), html)
         }
     }
 

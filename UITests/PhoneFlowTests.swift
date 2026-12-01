@@ -2,6 +2,32 @@ import XCTest
 import Network
 
 final class PhoneFlowTests: XCTestCase {
+    func testEnglishExampleContinuesAfterSwitchingToChinese() throws {
+        #if !targetEnvironment(simulator)
+        throw XCTSkip("使用模拟器中的独立会话库。")
+        #endif
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment["PARTNER_TEST_LIBRARY"] = UUID().uuidString
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["What would you like to talk about today?"].waitForExistence(timeout: 5))
+        app.buttons["Try the photography example"].tap()
+        app.buttons["Give me three photo challenges"].tap()
+
+        app.terminate()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Give me three photo challenges"].waitForExistence(timeout: 5))
+        app.buttons["周六上午九点提醒我带相机"].tap()
+        XCTAssertTrue(app.buttons["添加到提醒事项"].waitForExistence(timeout: 5))
+
+        app.terminate()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Add to Reminders"].waitForExistence(timeout: 5))
+    }
+
     func testHTTPModelAutofillAndManualSelection() throws {
         #if !targetEnvironment(simulator)
         throw XCTSkip("本地 HTTP 夹具使用模拟器回环地址。")
@@ -27,6 +53,7 @@ final class PhoneFlowTests: XCTestCase {
         let port = try XCTUnwrap(listener.port).rawValue
 
         let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
         app.launchEnvironment["PARTNER_TEST_LIBRARY"] = UUID().uuidString
         app.launch()
         app.buttons["连接模型"].tap()
@@ -56,6 +83,7 @@ final class PhoneFlowTests: XCTestCase {
         #endif
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
         app.launchEnvironment["PARTNER_TEST_LIBRARY"] = UUID().uuidString
         app.launch()
         app.buttons["连接模型"].tap()
@@ -95,6 +123,7 @@ final class PhoneFlowTests: XCTestCase {
         #endif
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
         app.launchEnvironment["PARTNER_TEST_LIBRARY"] = UUID().uuidString
         app.launch()
         app.buttons["试聊摄影示例"].tap()
@@ -107,7 +136,7 @@ final class PhoneFlowTests: XCTestCase {
         attachment.lifetime = .keepAlways
         self.add(attachment)
         addReminder.tap()
-        XCTAssertTrue(app.staticTexts["已保存"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["已保存"].waitForExistence(timeout: 12), app.debugDescription)
         app.terminate()
         app.launch()
         XCTAssertTrue(app.staticTexts["已保存"].waitForExistence(timeout: 5))

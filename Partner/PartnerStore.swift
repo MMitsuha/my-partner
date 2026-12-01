@@ -19,6 +19,10 @@ final class PartnerStore {
     @ObservationIgnored private let agent: ResponsesAgent
     @ObservationIgnored private let file: URL
     @ObservationIgnored private let reminders = EKEventStore()
+    @ObservationIgnored private let saveQueue = DispatchQueue(label: "Partner.library.save")
+    @ObservationIgnored private var draftSave: Task<Void, Never>?
+    @ObservationIgnored private var hasUnsavedDraft = false
+    private(set) var libraryLoadError: Error?
 
     init(file: URL? = nil, agent: ResponsesAgent = ResponsesAgent(), credentials: CredentialStore = CredentialStore()) {
         self.agent = agent
@@ -35,19 +39,51 @@ final class PartnerStore {
         self.file = file ?? appFolder.appending(path: "library.json")
         self.credentials = credentials
         #endif
-        library = Library()
-        do {
-            if FileManager.default.fileExists(atPath: self.file.path) {
-                library = try JSONDecoder().decode(Library.self, from: Data(contentsOf: self.file))
-            }
-        } catch { notice = error.localizedDescription }
+        let chat = Conversation()
+        library = Library(conversations: [chat], selectedID: chat.id)
+        loadLibrary()
         do { providers = try self.credentials.load() } catch { notice = error.localizedDescription }
-        if library.conversations.isEmpty {
-            let chat = Conversation()
-            library.conversations = [chat]
-            library.selectedID = chat.id
+    }
+
+    private func loadLibrary() {
+        do {
+            var saved = try JSONDecoder().decode(Library.self, from: Data(contentsOf: file))
+            if saved.conversations.isEmpty {
+                let chat = Conversation()
+                saved.conversations = [chat]
+                saved.selectedID = chat.id
+            }
+            library = saved
+            libraryLoadError = nil
+        } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
+            libraryLoadError = nil
+        } catch {
+            libraryLoadError = error
         }
     }
+
+    func retryLibraryLoad() {
+        guard libraryLoadError != nil else { return }
+        loadLibrary()
+    }
+
+    func archiveUnreadableLibrary() {
+        // The file may have become accessible since the recovery screen appeared.
+        retryLibraryLoad()
+        guard libraryLoadError is DecodingError else { return }
+        let backup = file.deletingPathExtension().appendingPathExtension("unreadable-\(UUID().uuidString).json")
+        do {
+            try FileManager.default.moveItem(at: file, to: backup)
+            libraryLoadError = nil
+        } catch {
+            notice = error.localizedDescription
+        }
+    }
+
+    var attachmentFiles: AttachmentFiles {
+        AttachmentFiles(directory: file.deletingLastPathComponent().appending(path: "Attachments"))
+    }
+    private(set) var importingAttachments = Set<UUID>()
 
     var current: Conversation {
         library.conversations.first { $0.id == library.selectedID } ?? library.conversations[0]
@@ -58,16 +94,35 @@ final class PartnerStore {
         persist()
     }
 
-    private func persist() {
+    @discardableResult private func persist() -> Bool {
+        guard libraryLoadError == nil else { return false }
+        draftSave?.cancel()
+        draftSave = nil
         do {
-            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try JSONEncoder().encode(library).write(to: file, options: .atomic)
-        } catch { notice = "本机保存失败：" + error.localizedDescription }
+            // Any earlier background draft write must finish before this newer snapshot.
+            let snapshot = library
+            try saveQueue.sync { [file] in try Self.write(snapshot, to: file) }
+            hasUnsavedDraft = false
+            return true
+        } catch {
+            notice = String(localized: "本机保存失败：\(error.localizedDescription)")
+            return false
+        }
+    }
+
+    private nonisolated static func write(_ library: Library, to file: URL) throws {
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode(library).write(to: file, options: .atomic)
+    }
+
+    func flushDraft() {
+        if hasUnsavedDraft { persist() }
     }
 
     func select(_ id: UUID) { library.selectedID = id; panel = nil; persist() }
     func newChat() {
-        if let blank = library.conversations.first(where: { $0.messages.isEmpty && $0.draft.isEmpty }) {
+        guard libraryLoadError == nil else { return }
+        if let blank = library.conversations.first(where: { $0.isBlank && !importingAttachments.contains($0.id) }) {
             select(blank.id)
         } else {
             let chat = Conversation()
@@ -76,7 +131,83 @@ final class PartnerStore {
         }
     }
 
-    func setDraft(_ text: String) { changeChat(current.id) { $0.draft = text } }
+    func setDraft(_ text: String) {
+        let id = current.id
+        guard libraryLoadError == nil, let index = library.conversations.firstIndex(where: { $0.id == id }),
+              library.conversations[index].draft != text else { return }
+        library.conversations[index].draft = text
+        hasUnsavedDraft = true
+        draftSave?.cancel()
+        draftSave = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
+            guard let self else { return }
+            let snapshot = library
+            let result = await withCheckedContinuation { continuation in
+                self.saveQueue.async { [file = self.file] in
+                    continuation.resume(returning: Result { try Self.write(snapshot, to: file) })
+                }
+            }
+            guard !Task.isCancelled else { return }
+            draftSave = nil
+            switch result {
+            case .success: hasUnsavedDraft = false
+            case .failure(let error): notice = String(localized: "本机保存失败：\(error.localizedDescription)")
+            }
+        }
+    }
+
+    func importAttachment(to chatID: UUID, load: @escaping (AttachmentFiles) async throws -> ChatAttachment) {
+        guard importingAttachments.insert(chatID).inserted else { return }
+        Task {
+            defer { importingAttachments.remove(chatID) }
+            do {
+                let attachment = try await load(attachmentFiles)
+                changeChat(chatID) {
+                    $0.draftAttachments = ($0.draftAttachments ?? []) + [attachment]
+                }
+            } catch { notice = error.localizedDescription }
+        }
+    }
+
+    func removeAttachment(_ attachment: ChatAttachment, from chatID: UUID, messageID: UUID? = nil) {
+        guard let index = library.conversations.firstIndex(where: { $0.id == chatID }) else { return }
+        let original = library.conversations[index]
+        var updated = original
+        if let messageID {
+            guard runningID != chatID,
+                  let position = updated.messages.firstIndex(where: { $0.id == messageID && $0.role == "user" }),
+                  updated.messages[position].attachments?.contains(where: { $0.id == attachment.id }) == true else { return }
+            updated.messages[position].attachments?.removeAll { $0.id == attachment.id }
+            if updated.messages[position].attachments?.isEmpty == true && updated.messages[position].context.isEmpty {
+                if position == updated.messages.count - 1 {
+                    updated.messages.removeLast()
+                } else {
+                    updated.messages[position].text = String(localized: "（附件已移除）")
+                }
+            }
+        } else {
+            guard updated.draftAttachments?.contains(where: { $0.id == attachment.id }) == true else { return }
+            updated.draftAttachments?.removeAll { $0.id == attachment.id }
+        }
+        library.conversations[index] = updated
+        guard persist() else {
+            library.conversations[index] = original
+            return
+        }
+        deleteAttachmentFile(attachment)
+    }
+
+    private func deleteAttachmentFile(_ attachment: ChatAttachment) {
+        let isReferenced = library.conversations.contains { chat in
+            chat.draftAttachments?.contains { $0.id == attachment.id } == true ||
+            chat.messages.contains { message in message.attachments?.contains { $0.id == attachment.id } == true }
+        }
+        guard !isReferenced else { return }
+        do { try FileManager.default.removeItem(at: attachmentFiles.url(for: attachment)) }
+        catch let error as CocoaError where error.code == .fileNoSuchFile { return }
+        catch { notice = error.localizedDescription }
+    }
+
     func updateProviders(_ edit: (inout ProviderCatalog) throws -> Void) throws {
         var next = try credentials.load()
         try edit(&next)
@@ -97,12 +228,24 @@ final class PartnerStore {
         guard runningID == nil else { return }
         let chat = current
         let text = chat.draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard retry ? chat.messages.last?.role == "user" : !text.isEmpty else { return }
+        guard retry ? chat.messages.last?.role == "user" : (chat.canSendDraft && !importingAttachments.contains(chat.id)) else { return }
         guard let connection = providers.active?.connection else { panel = .connection; return }
+        var attachments = chat.messages.flatMap { $0.attachments ?? [] }
+        if !retry { attachments += chat.draftAttachments ?? [] }
+        do {
+            try attachmentFiles.validateForSending(attachments, using: connection)
+        } catch {
+            notice = error.localizedDescription
+            return
+        }
         if !retry {
             changeChat(chat.id) {
-                if $0.messages.isEmpty { $0.title = String(text.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(22)) }
-                $0.messages.append(Message(role: "user", text: text))
+                if $0.messages.isEmpty {
+                    let title = text.isEmpty ? ($0.draftAttachments?.first?.name ?? $0.title) : text
+                    $0.title = String(title.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(22))
+                }
+                $0.messages.append(Message(role: "user", text: text, attachments: $0.draftAttachments))
+                $0.draftAttachments = nil
                 $0.draft = ""
             }
         }
@@ -128,7 +271,7 @@ final class PartnerStore {
                 run = nil
             }
             do {
-                let message = try await agent.reply(to: history, memories: memories, using: connection) { writer.yield($0) }
+                let message = try await agent.reply(to: history, memories: memories, using: connection, files: attachmentFiles) { writer.yield($0) }
                 try Task.checkCancellation()
                 changeChat(chat.id) { $0.messages.append(message) }
                 updateTitle(for: chat.id, using: connection)
@@ -217,42 +360,47 @@ final class PartnerStore {
         }
         let demo = Conversation(title: Conversation.photoExampleTitle, messages: [
             Message(role: "user", text: Opening.photo.prompt),
-            Message(role: "assistant", text: "要不要给这卷胶片起个题目？\n\n比如「楼下的光」。出门时看一眼楼梯间，回来时再看一眼，同一个地方就有了两张完全不同的照片。")
+            Message(role: "assistant", text: String(localized: "要不要给这卷胶片起个题目？\n\n比如「楼下的光」。出门时看一眼楼梯间，回来时再看一眼，同一个地方就有了两张完全不同的照片。"), photoExampleStep: .introduction)
         ], example: .photo)
         library.conversations.insert(demo, at: 0)
         select(demo.id)
     }
 
-    var exampleChoices: [String] {
-        guard current.isPhotoExample else { return [] }
-        switch current.messages.last?.text {
-        case let s? where s.hasPrefix("要不要给这卷胶片"): return ["给我三道拍摄小题", "其实就想聊聊"]
-        case let s? where s.hasPrefix("《楼下的光》"): return ["周六上午九点提醒我带相机"]
-        default: return []
+    var exampleChoices: [PhotoExampleChoice] {
+        guard current.isPhotoExample, let last = current.messages.last, last.role == "assistant" else { return [] }
+        switch last.photoExampleStep {
+        case .introduction: return [.challenges, .chat]
+        case .challenges: return [.reminder]
+        case nil:
+            // Examples saved before localization have no step marker.
+            if last.text.hasPrefix("要不要给这卷胶片") { return [.challenges, .chat] }
+            if last.text.hasPrefix("《楼下的光》") { return [.reminder] }
+            return []
         }
     }
 
-    func chooseExample(_ choice: String) {
+    func chooseExample(_ choice: PhotoExampleChoice) {
         guard exampleChoices.contains(choice), runningID == nil else { return }
         var reply = Message(role: "assistant", text: "")
         let title: String
         switch choice {
-        case "其实就想聊聊":
-            title = "聊聊那卷胶片 · 示例"
-            reply.text = "那卷胶片里已经拍了什么？隔几个月才洗出来，前半卷有时像以前的自己寄来的一封信。"
-        case "给我三道拍摄小题":
-            title = "楼下的光：三道拍摄小题 · 示例"
-            reply.text = "《楼下的光》\n\n逆光 · 在楼梯间找一处透光的边缘。\n反光 · 让橱窗里的倒影和路人同框。\n余光 · 回来时，从早上站过的位置再拍一张。"
-        default:
-            title = "周六带相机的提醒 · 示例"
+        case .chat:
+            title = String(localized: "聊聊那卷胶片 · 示例")
+            reply.text = String(localized: "那卷胶片里已经拍了什么？隔几个月才洗出来，前半卷有时像以前的自己寄来的一封信。")
+        case .challenges:
+            reply.photoExampleStep = .challenges
+            title = String(localized: "楼下的光：三道拍摄小题 · 示例")
+            reply.text = String(localized: "《楼下的光》\n\n逆光 · 在楼梯间找一处透光的边缘。\n反光 · 让橱窗里的倒影和路人同框。\n余光 · 回来时，从早上站过的位置再拍一张。")
+        case .reminder:
+            title = String(localized: "周六带相机的提醒 · 示例")
             guard let date = Calendar.current.nextDate(after: Date(), matching: DateComponents(hour: 9, minute: 0, weekday: 7), matchingPolicy: .nextTime) else { return }
-            reply.text = "时间和内容在这里。点添加就能写入系统提醒事项。"
-            reply.actions = [ActionDraft(kind: .reminder, title: "带上相机，出门找三种光", date: date)]
+            reply.text = String(localized: "时间和内容在这里。点添加就能写入系统提醒事项。")
+            reply.actions = [ActionDraft(kind: .reminder, title: String(localized: "带上相机，出门找三种光"), date: date)]
         }
         changeChat(current.id) {
             $0.example = .photo
             $0.title = title
-            $0.messages += [Message(role: "user", text: choice), reply]
+            $0.messages += [Message(role: "user", text: choice.label), reply]
         }
     }
 }

@@ -47,4 +47,29 @@ final class ModelDiscoveryTests: XCTestCase {
             XCTAssertThrowsError(try Connection(base: base).serviceURL())
         }
     }
+
+    func testSwitchingProtocolFromEquivalentOfficialURLsClearsTheOldKey() {
+        let cases: [(ProviderAPI, String, ProviderAPI)] = [
+            (.responses, "https://api.openai.com:443/v1", .anthropic),
+            (.responses, "https://API.OPENAI.COM/v1/responses/", .anthropic),
+            (.anthropic, "https://API.ANTHROPIC.COM:443/v1/messages", .responses)
+        ]
+        for (api, base, next) in cases {
+            var connection = Connection(base: base, model: "old", key: "fixture", api: api)
+            connection.switchAPI(to: next)
+            XCTAssertEqual(connection.base, next.defaultBase, base)
+            XCTAssertTrue(connection.key.isEmpty, base)
+            XCTAssertTrue(connection.model.isEmpty, base)
+        }
+    }
+
+    func testSwitchingProtocolKeepsCustomServiceAndKey() throws {
+        for base in ["https://api.openai.com/custom/v1", "https://api.openai.com:8443/v1"] {
+            var connection = Connection(base: base, model: "old", key: "gateway-key")
+            connection.switchAPI(to: .anthropic)
+            connection.model = "new"
+            XCTAssertEqual(try connection.endpoint().absoluteString, base + "/messages")
+            XCTAssertEqual(connection.key, "gateway-key")
+        }
+    }
 }

@@ -37,7 +37,8 @@ private final class FixtureProtocol: URLProtocol {
                 XCTAssertTrue(input.contains { $0["type"] as? String == "function_call" })
                 output = [["type": "message", "content": [["type": "output_text", "text": "**点一下**就能记住。"]]]]
             } else {
-                output = [["type": "function_call", "name": "propose_memory", "call_id": "tool-9",
+                output = [["type": "message", "content": [["type": "output_text", "text": "一锅饭可以这样做。"]]],
+                          ["type": "function_call", "name": "propose_memory", "call_id": "tool-9",
                            "arguments": #"{"title":"喜欢一锅做饭"}"#]]
             }
             let event: Item = ["type": "response.completed", "response": ["status": "completed", "output": output] as Item]
@@ -95,7 +96,13 @@ private final class ConnectionProbeProtocol: URLProtocol {
                 XCTAssertNil(body["instructions"])
             } else if input.last?["type"] as? String == "function_call_output" {
                 XCTAssertEqual(input.last?["call_id"] as? String, "probe-id")
-                XCTAssertEqual(input.last?["output"] as? String, "pong")
+                let result = try XCTUnwrap(input.last?["output"] as? String)
+                if mode != "ignores-result" {
+                    output = [["type": "message", "content": [["type": "output_text", "text": result]]]]
+                }
+                if mode == "calls-again" {
+                    output.append(["type": "function_call", "name": "connection_probe", "call_id": "second-probe", "arguments": "{}"])
+                }
             } else if mode != "no-tools" {
                 let tools = try XCTUnwrap(body["tools"] as? [Item])
                 XCTAssertEqual(tools.compactMap { $0["name"] as? String }, ["connection_probe"])
@@ -151,7 +158,7 @@ final class PartnerTests: XCTestCase {
         store.send(retry: true)
         store.newChat()
         try await waitForTitle("一锅做饭的偏好")
-        XCTAssertEqual(store.current.title, "新的话题")
+        XCTAssertEqual(store.current.title, String(localized: "新的话题"))
         store.select(chat.id)
         store.setDraft("改聊午餐吧")
         store.send()
@@ -199,7 +206,7 @@ final class PartnerTests: XCTestCase {
         config.protocolClasses = [ConnectionProbeProtocol.self]
         let session = URLSession(configuration: config)
         defer { session.invalidateAndCancel() }
-        for model in ["stream", "json", "no-tools", "denied"] {
+        for model in ["stream", "json", "no-tools", "ignores-result", "calls-again", "denied"] {
             let connection = Connection(base: " https://example.invalid/v1 ", model: " \(model) ", key: " test-key ")
             var result = ConnectionCheck()
             do {
@@ -207,8 +214,12 @@ final class PartnerTests: XCTestCase {
                 XCTAssertTrue(["stream", "json"].contains(model))
                 XCTAssertTrue(result.toolsCompleted)
             } catch {
-                if model == "denied" { XCTAssertTrue(error.localizedDescription.contains("401")) }
-                else { XCTAssertEqual(model, "no-tools"); XCTAssertTrue(error.localizedDescription.contains("工具调用")) }
+                switch model {
+                case "denied": XCTAssertTrue(error.localizedDescription.contains("401"))
+                case "no-tools": XCTAssertEqual(error.localizedDescription, String(localized: "模型未返回预期的测试工具调用。"))
+                case "ignores-result", "calls-again": XCTAssertEqual(error.localizedDescription, String(localized: "模型未在最终回复中确认测试工具的结果。"))
+                default: XCTFail(error.localizedDescription)
+                }
                 XCTAssertFalse(result.toolsCompleted)
             }
             XCTAssertEqual(result.receivedText, model != "denied")
@@ -223,10 +234,11 @@ final class PartnerTests: XCTestCase {
         defer { session.invalidateAndCancel() }
         var partials: [String] = []
         let reply = try await ResponsesAgent(session: session).reply(to: [.init(role: "user", text: "记住我喜欢一锅做饭")],
-            memories: [], using: Connection(base: "https://fixture.invalid/v1", model: "fixture", key: "fixture")) { partials.append($0) }
-        XCTAssertEqual(partials, ["**点一下", "**点一下**就能记住。"])
+            memories: [], using: Connection(base: "https://fixture.invalid/v1", model: "fixture", key: "fixture"),
+            files: AttachmentFiles(directory: .temporaryDirectory)) { partials.append($0) }
+        XCTAssertEqual(partials, ["一锅饭可以这样做。", "一锅饭可以这样做。\n\n**点一下", "一锅饭可以这样做。\n\n**点一下**就能记住。"])
         XCTAssertEqual(reply.text, partials.last)
-        XCTAssertTrue(ReplyMarkdown.content(for: partials[1]).renderHTML().contains("<strong>点一下</strong>"))
+        XCTAssertTrue(ReplyMarkdown.content(for: reply.text).renderHTML().contains("<strong>点一下</strong>"))
         let action = try XCTUnwrap(reply.actions.first)
         XCTAssertEqual(action.decision, .pending)
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
@@ -250,9 +262,9 @@ final class PartnerTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: file) }
         let store = PartnerStore(file: file)
         store.openExample()
-        store.chooseExample("给我三道拍摄小题")
-        store.chooseExample("周六上午九点提醒我带相机")
-        XCTAssertEqual(store.current.title, "周六带相机的提醒 · 示例")
+        store.chooseExample(.challenges)
+        store.chooseExample(.reminder)
+        XCTAssertEqual(store.current.title, String(localized: "周六带相机的提醒 · 示例"))
         let exampleID = store.current.id
         store.newChat()
         store.openExample()
@@ -263,6 +275,24 @@ final class PartnerTests: XCTestCase {
         XCTAssertGreaterThan(try XCTUnwrap(action.date), .now)
         await store.decide(action, messageID: reply.id, save: false)
         XCTAssertEqual(PartnerStore(file: file).current.messages.last?.actions.first?.decision, .dismissed)
+    }
+
+    @MainActor
+    func testLegacyChineseExampleCanContinueInCurrentLanguage() throws {
+        let file = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let first = Message(role: "user", text: "好久没碰相机了。周末想出去走走，顺便把那卷胶片拍完。")
+        let introduction = Message(role: "assistant", text: "要不要给这卷胶片起个题目？")
+        let chat = Conversation(title: "周末，带相机出门 · 示例", messages: [first, introduction])
+        try JSONEncoder().encode(Library(conversations: [chat], selectedID: chat.id)).write(to: file)
+
+        let store = PartnerStore(file: file)
+        store.openExample()
+        XCTAssertEqual(store.current.id, chat.id)
+        XCTAssertEqual(store.exampleChoices, [.challenges, .chat])
+        store.chooseExample(.challenges)
+        XCTAssertEqual(store.exampleChoices, [.reminder])
+        XCTAssertEqual(store.current.messages.first?.text, first.text)
     }
 
     func testInvalidToolArgumentsAndProviderAddress() {

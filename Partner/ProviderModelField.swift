@@ -63,7 +63,7 @@ struct ProviderModelField: View {
         let source = Connection(base: query.base, key: query.key, api: query.api)
         guard let url = try? source.serviceURL() else { return }
         if ["api.openai.com", "api.anthropic.com"].contains(url.host?.lowercased()), query.key.isEmpty {
-            message = "填写 API Key 后自动获取模型。"
+            message = String(localized: "填写 API Key 后自动获取模型。")
             return
         }
         do {
@@ -78,10 +78,10 @@ struct ProviderModelField: View {
                     connection.model = first
                     autoFilledBase = query.base
                 }
-            } else { message = "服务返回了空列表，可以手动填写模型 ID。" }
+            } else { message = String(localized: "服务返回了空列表，可以手动填写模型 ID。") }
         } catch {
             guard !Task.isCancelled, query == lookup else { return }
-            message = "模型列表获取失败：\(error.localizedDescription) 可以手动填写模型 ID。"
+            message = String(localized: "模型列表获取失败：\(error.localizedDescription) 可以手动填写模型 ID。")
         }
         loading = false
     }

@@ -30,7 +30,7 @@ struct ConversationView: View {
                             welcome
                         } else {
                             ForEach(chat.messages) { message in
-                                MessageView(message: message, store: store)
+                                MessageView(message: message, chatID: chat.id, store: store)
                             }
                         }
                         if store.runningID == chat.id {
@@ -45,7 +45,7 @@ struct ConversationView: View {
                         if !store.exampleChoices.isEmpty {
                             VStack(alignment: .leading, spacing: 8) {
                                 ForEach(store.exampleChoices, id: \.self) { choice in
-                                    Button(choice) { store.chooseExample(choice) }
+                                    Button(choice.label) { store.chooseExample(choice) }
                                         .buttonStyle(.bordered).clipShape(Capsule())
                                 }
                             }
@@ -57,7 +57,7 @@ struct ConversationView: View {
                 }
                 .onChange(of: chat.id) { _, _ in scroll.scrollTo("end") }
                 .onChange(of: chat.messages.count) { _, _ in scroll.scrollTo("end") }
-                .onChange(of: store.partial) { _, _ in scroll.scrollTo("end") }
+                .onChange(of: store.runningID == chat.id ? store.partial : "") { _, _ in scroll.scrollTo("end") }
             }
             composer
         }
@@ -76,7 +76,7 @@ struct ConversationView: View {
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: opening.symbol).foregroundStyle(paper.rust).frame(width: 22)
-                            Text(opening.rawValue)
+                            Text(opening.label)
                             Spacer()
                             Image(systemName: "arrow.up.left").font(.caption).foregroundStyle(.secondary)
                         }.contentShape(Rectangle()).padding(.vertical, 11)
@@ -90,20 +90,26 @@ struct ConversationView: View {
     }
 
     private var composer: some View {
-        HStack(alignment: .bottom, spacing: 12) {
-            TextField("和 Partner 说说…", text: Binding(get: { chat.draft }, set: { store.setDraft($0) }), axis: .vertical)
-                .textFieldStyle(.plain).lineLimit(1...5).focused($writing).padding(.vertical, 9)
-                .accessibilityLabel("消息")
-            if store.runningID == chat.id {
-                Button { store.stop() } label: { Image(systemName: "stop.circle.fill").font(.title) }
-                    .accessibilityLabel("停止生成")
-            } else {
-                Button { writing = false; store.send() } label: { Image(systemName: "arrow.up.circle.fill").font(.title) }
-                    .disabled(chat.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.runningID != nil)
-                    .keyboardShortcut(.return, modifiers: [.command]).accessibilityLabel("发送")
+        VStack(alignment: .leading, spacing: 4) {
+            AttachmentStrip(attachments: chat.draftAttachments ?? [], files: store.attachmentFiles) { attachment in
+                store.removeAttachment(attachment, from: chat.id)
+            }
+            HStack(alignment: .bottom, spacing: 8) {
+                AttachmentMenu(store: store)
+                TextField("和 Partner 说说…", text: Binding(get: { chat.draft }, set: { store.setDraft($0) }), axis: .vertical)
+                    .textFieldStyle(.plain).lineLimit(1...5).focused($writing).padding(.vertical, 6).frame(minHeight: 44)
+                    .accessibilityLabel("消息")
+                if store.runningID == chat.id {
+                    Button { store.stop() } label: { Image(systemName: "stop.circle.fill").font(.title).frame(width: 44, height: 44) }
+                        .accessibilityLabel("停止生成")
+                } else {
+                    Button { writing = false; store.send() } label: { Image(systemName: "arrow.up.circle.fill").font(.title).frame(width: 44, height: 44) }
+                        .disabled(!chat.canSendDraft || store.runningID != nil || store.importingAttachments.contains(chat.id))
+                        .keyboardShortcut(.return, modifiers: [.command]).accessibilityLabel("发送")
+                }
             }
         }
-        .buttonStyle(.plain).padding(10).padding(.leading, 5)
+        .buttonStyle(.plain).padding(6)
         .background(paper.rail, in: RoundedRectangle(cornerRadius: 19))
         .overlay(RoundedRectangle(cornerRadius: 19).stroke(.primary.opacity(0.12)))
         .padding(.horizontal, 18).padding(.bottom, 12).frame(maxWidth: 690)
@@ -112,20 +118,35 @@ struct ConversationView: View {
 
 struct MessageView: View {
     let message: Message
+    let chatID: UUID
     let store: PartnerStore
+    @State private var attachmentToRemove: ChatAttachment?
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             if message.role == "assistant" { Signature(size: 18) }
             else { Text("你").font(.caption).foregroundStyle(.secondary) }
+            if let attachments = message.attachments, !attachments.isEmpty {
+                AttachmentStrip(attachments: attachments, files: store.attachmentFiles) { item in
+                    attachmentToRemove = item
+                }
+                .disabled(store.runningID == chatID)
+                .confirmationDialog("从这条消息中移除附件？", isPresented: Binding(
+                    get: { attachmentToRemove != nil }, set: { if !$0 { attachmentToRemove = nil } }
+                ), titleVisibility: .visible, presenting: attachmentToRemove) { item in
+                    Button("移除", role: .destructive) {
+                        store.removeAttachment(item, from: chatID, messageID: message.id)
+                    }
+                } message: { item in Text(verbatim: item.name) }
+            }
             if !message.text.isEmpty {
-                ReplyMarkdown(source: message.text).equatable()
+                ReplyMarkdown(source: message.text, role: message.role).equatable()
             }
             ForEach(message.actions) { action in
                 VStack(alignment: .leading, spacing: 8) {
                     Label(action.kind == .memory ? "记住的事" : "提醒事项", systemImage: action.kind == .memory ? "bookmark" : "bell")
                         .font(.caption).foregroundStyle(.secondary)
                     Text(action.title).font(.headline)
-                    if let date = action.date { Text(date.formatted(date: .abbreviated, time: .shortened)).font(.subheadline) }
+                    if let date = action.date { Text(date, format: .dateTime.year().month(.abbreviated).day().hour().minute()).font(.subheadline) }
                     if action.decision == .pending {
                         HStack {
                             Button(action.kind == .memory ? "记住" : "添加到提醒事项") {

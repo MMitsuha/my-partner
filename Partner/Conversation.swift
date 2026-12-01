@@ -2,7 +2,7 @@ import Foundation
 
 struct PartnerError: LocalizedError {
     let message: String
-    init(_ message: String) { self.message = message }
+    init(_ message: LocalizedStringResource) { self.message = String(localized: message) }
     var errorDescription: String? { message }
 }
 
@@ -22,6 +22,9 @@ struct Message: Identifiable, Codable {
     var role: String
     var text: String
     var actions: [ActionDraft] = []
+    var photoExampleStep: PhotoExampleStep?
+
+    var attachments: [ChatAttachment]?
 
     var context: String {
         let receipts = actions.map { action in
@@ -34,16 +37,28 @@ struct Message: Identifiable, Codable {
 
 struct Conversation: Identifiable, Codable {
     var id = UUID()
-    var title = "新的话题"
+    var title = String(localized: "新的话题")
     var messages: [Message] = []
     var draft = ""
     var example: Opening?
 
-    var isPhotoExample: Bool {
-        example == .photo || (title == Self.photoExampleTitle && messages.first?.text == Opening.photo.prompt)
+    var draftAttachments: [ChatAttachment]?
+
+    var isBlank: Bool {
+        messages.isEmpty && draft.isEmpty && (draftAttachments ?? []).isEmpty
     }
 
-    static let photoExampleTitle = "周末，带相机出门 · 示例"
+    var canSendDraft: Bool {
+        !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !(draftAttachments ?? []).isEmpty
+    }
+
+    var isPhotoExample: Bool {
+        // Early libraries identified the example by its original Chinese title and opening.
+        example == .photo || (title == "周末，带相机出门 · 示例" &&
+                              messages.first?.text == "好久没碰相机了。周末想出去走走，顺便把那卷胶片拍完。")
+    }
+
+    static var photoExampleTitle: String { String(localized: "周末，带相机出门 · 示例") }
 }
 
 struct Memory: Identifiable, Codable {
@@ -62,14 +77,39 @@ enum Opening: String, CaseIterable, Codable {
     case dinner = "冰箱里的晚饭"
     case postcard = "写给朋友的明信片"
 
+    // The original raw values are part of the saved conversation format.
+    var label: String {
+        switch self {
+        case .photo: String(localized: "周末，带相机出门")
+        case .dinner: String(localized: "冰箱里的晚饭")
+        case .postcard: String(localized: "写给朋友的明信片")
+        }
+    }
+
     var prompt: String {
         switch self {
-        case .photo: "好久没碰相机了。周末想出去走走，顺便把那卷胶片拍完。"
-        case .dinner: "还有鸡蛋、番茄和半碗米饭。今晚想少洗一个锅。"
-        case .postcard: "想给很久没见的朋友写张明信片。开头怎么写比较自然？"
+        case .photo: String(localized: "好久没碰相机了。周末想出去走走，顺便把那卷胶片拍完。")
+        case .dinner: String(localized: "还有鸡蛋、番茄和半碗米饭。今晚想少洗一个锅。")
+        case .postcard: String(localized: "想给很久没见的朋友写张明信片。开头怎么写比较自然？")
         }
     }
     var symbol: String {
         switch self { case .photo: "camera"; case .dinner: "frying.pan"; case .postcard: "envelope" }
+    }
+}
+
+enum PhotoExampleStep: String, Codable {
+    case introduction, challenges
+}
+
+enum PhotoExampleChoice: Hashable {
+    case challenges, chat, reminder
+
+    var label: String {
+        switch self {
+        case .challenges: String(localized: "给我三道拍摄小题")
+        case .chat: String(localized: "其实就想聊聊")
+        case .reminder: String(localized: "周六上午九点提醒我带相机")
+        }
     }
 }

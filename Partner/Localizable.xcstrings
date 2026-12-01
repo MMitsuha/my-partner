@@ -1,0 +1,1448 @@
+{
+  "sourceLanguage" : "zh-Hans",
+  "strings" : {
+    "（附件已移除）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Attachment removed)"
+          }
+        }
+      }
+    },
+    "《楼下的光》\n\n逆光 · 在楼梯间找一处透光的边缘。\n反光 · 让橱窗里的倒影和路人同框。\n余光 · 回来时，从早上站过的位置再拍一张。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Light Downstairs\n\nBacklight · Find an edge in the stairwell that catches the light.\nReflection · Frame a shop window reflection and a passerby together.\nLast light · On your way home, take another shot from where you stood this morning."
+          }
+        }
+      }
+    },
+    "「%@」是空文件。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is empty."
+          }
+        }
+      }
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Anthropic 服务中断了本次回复，请重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Anthropic service interrupted the reply. Please try again."
+          }
+        }
+      }
+    },
+    "API Key" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API 密钥"
+          }
+        }
+      }
+    },
+    "API 协议" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API protocol"
+          }
+        }
+      }
+    },
+    "Base URL" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base URL"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务地址"
+          }
+        }
+      }
+    },
+    "仅收到完整回复" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received a non-streaming reply"
+          }
+        }
+      }
+    },
+    "今天想聊点什么？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What would you like to talk about today?"
+          }
+        }
+      }
+    },
+    "从这条消息中移除附件？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove this attachment from the message?"
+          }
+        }
+      }
+    },
+    "你" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You"
+          }
+        }
+      }
+    },
+    "使用固定测试消息，最多发起 3 次模型请求。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The test sends up to three model requests using preset messages."
+          }
+        }
+      }
+    },
+    "保存" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "保留原文件并新建资料库" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Original and Start a New Library"
+          }
+        }
+      }
+    },
+    "停止" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        }
+      }
+    },
+    "停止生成" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop generating"
+          }
+        }
+      }
+    },
+    "其实就想聊聊" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I’d just like to chat"
+          }
+        }
+      }
+    },
+    "最近聊过" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent conversations"
+          }
+        }
+      }
+    },
+    "写给朋友的明信片" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A postcard to a friend"
+          }
+        }
+      }
+    },
+    "冰箱里的晚饭" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinner from the fridge"
+          }
+        }
+      }
+    },
+    "切换提供商，当前为 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch provider, currently %@"
+          }
+        }
+      }
+    },
+    "删除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "删除提供商" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete provider"
+          }
+        }
+      }
+    },
+    "删除这个提供商及其密钥？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this provider and its API key?"
+          }
+        }
+      }
+    },
+    "刷新模型列表" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh model list"
+          }
+        }
+      }
+    },
+    "单个附件最大为 20 MB。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each attachment can be up to 20 MB."
+          }
+        }
+      }
+    },
+    "发送" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        }
+      }
+    },
+    "名称（可选）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name (optional)"
+          }
+        }
+      }
+    },
+    "周六上午九点提醒我带相机" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me to bring my camera on Saturday at 9 AM"
+          }
+        }
+      }
+    },
+    "周六带相机的提醒 · 示例" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saturday camera reminder · Example"
+          }
+        }
+      }
+    },
+    "周末，带相机出门" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A weekend photo walk"
+          }
+        }
+      }
+    },
+    "周末，带相机出门 · 示例" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A weekend photo walk · Example"
+          }
+        }
+      }
+    },
+    "和 Partner 说说…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message Partner…"
+          }
+        }
+      }
+    },
+    "填写 API Key 后自动获取模型。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your API key to fetch available models."
+          }
+        }
+      }
+    },
+    "好" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "好久没碰相机了。周末想出去走走，顺便把那卷胶片拍完。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I haven’t picked up my camera in ages. I’d like to go for a walk this weekend and finish that roll of film."
+          }
+        }
+      }
+    },
+    "完成" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "密钥保存在本机钥匙串。发送时，当前话题和你保存的偏好会发给这里填写的服务。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your API key is stored in this device’s keychain. When you send a message, Partner shares the current conversation and your saved preferences with this service."
+          }
+        }
+      }
+    },
+    "工具参数无效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tool arguments are invalid."
+          }
+        }
+      }
+    },
+    "工具测试失败：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tool test failed: %@"
+          }
+        }
+      }
+    },
+    "工具调用和结果回传正常" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tool calls and results work"
+          }
+        }
+      }
+    },
+    "工具调用数据不完整。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tool call data is incomplete."
+          }
+        }
+      }
+    },
+    "工具调用缺少 call_id。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tool call is missing its call_id."
+          }
+        }
+      }
+    },
+    "已保存" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved"
+          }
+        }
+      }
+    },
+    "已收到流式输出" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received streaming output"
+          }
+        }
+      }
+    },
+    "带上相机，出门找三种光" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring my camera and look for three kinds of light"
+          }
+        }
+      }
+    },
+    "开启新话题" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New conversation"
+          }
+        }
+      }
+    },
+    "忘记" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget"
+          }
+        }
+      }
+    },
+    "想给很久没见的朋友写张明信片。开头怎么写比较自然？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I want to write a postcard to a friend I haven’t seen in ages. What would be a natural way to start?"
+          }
+        }
+      }
+    },
+    "提供商" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provider"
+          }
+        }
+      }
+    },
+    "提醒事项" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder"
+          }
+        }
+      }
+    },
+    "提醒时间需要包含日期、时间和时区。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include a date, time, and time zone for the reminder."
+          }
+        }
+      }
+    },
+    "提醒缺少时间。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reminder is missing a time."
+          }
+        }
+      }
+    },
+    "文本回复正常" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text replies work"
+          }
+        }
+      }
+    },
+    "新的话题" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New conversation"
+          }
+        }
+      }
+    },
+    "无法切换提供商" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t switch providers"
+          }
+        }
+      }
+    },
+    "无法加载所选照片。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load the selected photo."
+          }
+        }
+      }
+    },
+    "无法打开本机资料库" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t open the local library"
+          }
+        }
+      }
+    },
+    "无法读取图片「%@」。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t read the image “%@”."
+          }
+        }
+      }
+    },
+    "无法读取已保存的附件「%@」。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t read the saved attachment “%@”."
+          }
+        }
+      }
+    },
+    "无法读取所选文件。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t read the selected file."
+          }
+        }
+      }
+    },
+    "无法读取钥匙串（%d）。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t read the keychain (%d)."
+          }
+        }
+      }
+    },
+    "无法转换图片「%@」。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t convert the image “%@”."
+          }
+        }
+      }
+    },
+    "时间和内容在这里。点添加就能写入系统提醒事项。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here’s the reminder with its date and time. Tap Add to Reminders to save it."
+          }
+        }
+      }
+    },
+    "服务已限流或余额不足（429）。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service rate limit or account quota was reached (429)."
+          }
+        }
+      }
+    },
+    "服务拒绝了连接（%lld），请检查 API Key 和模型权限。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service denied the connection (%lld). Check your API key and model permissions."
+          }
+        }
+      }
+    },
+    "服务未完成回复，请检查模型设置或重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service didn’t finish the reply. Check the model settings or try again."
+          }
+        }
+      }
+    },
+    "服务未完成本轮回复，请重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service didn’t finish the reply. Please try again."
+          }
+        }
+      }
+    },
+    "服务未返回可用文本。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service returned no usable text."
+          }
+        }
+      }
+    },
+    "服务未返回有效的 Anthropic 消息。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service didn’t return a valid Anthropic message."
+          }
+        }
+      }
+    },
+    "服务返回了无效的内容块。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service returned an invalid content block."
+          }
+        }
+      }
+    },
+    "服务返回了空列表，可以手动填写模型 ID。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service returned no models. You can enter a model ID manually."
+          }
+        }
+      }
+    },
+    "服务返回了空回复。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service returned an empty reply."
+          }
+        }
+      }
+    },
+    "服务返回的内容不符合 Responses 格式。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service returned data in an unexpected Responses API format."
+          }
+        }
+      }
+    },
+    "服务返回的模型列表格式无法识别。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model list is in an unrecognized format."
+          }
+        }
+      }
+    },
+    "未保存" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved"
+          }
+        }
+      }
+    },
+    "未收到单行标题。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model didn’t return a single-line title."
+          }
+        }
+      }
+    },
+    "本机保存失败：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save on this device: %@"
+          }
+        }
+      }
+    },
+    "本话题的 PDF 总大小超过 50 MB，请移除部分附件后再发送。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The PDFs in this conversation exceed 50 MB in total. Remove some attachments and try again."
+          }
+        }
+      }
+    },
+    "本轮工具调用次数过多，请把请求拆小一些。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This request used too many tool calls. Try splitting it into smaller requests."
+          }
+        }
+      }
+    },
+    "楼下的光：三道拍摄小题 · 示例" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Light Downstairs: Three photo challenges · Example"
+          }
+        }
+      }
+    },
+    "模型 ID" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model ID"
+          }
+        }
+      }
+    },
+    "模型列表的分页信息无效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model list contains invalid pagination data."
+          }
+        }
+      }
+    },
+    "模型列表获取失败：%@ 可以手动填写模型 ID。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t fetch models: %@ You can enter a model ID manually."
+          }
+        }
+      }
+    },
+    "模型提供商" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model providers"
+          }
+        }
+      }
+    },
+    "模型服务返回 %lld，请检查服务地址。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model service returned %lld. Check the service URL."
+          }
+        }
+      }
+    },
+    "模型未在最终回复中确认测试工具的结果。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model’s final reply did not confirm the test tool result."
+          }
+        }
+      }
+    },
+    "模型未返回预期的测试工具调用。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model didn’t return the expected test tool call."
+          }
+        }
+      }
+    },
+    "模型达到输出长度上限，请缩短本次请求。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model reached its output limit. Try a shorter request."
+          }
+        }
+      }
+    },
+    "正在回复" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generating reply"
+          }
+        }
+      }
+    },
+    "正在测试工具调用…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testing tool calls…"
+          }
+        }
+      }
+    },
+    "正在测试文本回复…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testing text replies…"
+          }
+        }
+      }
+    },
+    "正在添加附件" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding attachment"
+          }
+        }
+      }
+    },
+    "正在获取模型" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fetching models"
+          }
+        }
+      }
+    },
+    "此提供商已删除。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This provider has been deleted."
+          }
+        }
+      }
+    },
+    "此设备没有这个工具。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This tool is unavailable on this device."
+          }
+        }
+      }
+    },
+    "流式内容块顺序错误。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The streamed content blocks arrived out of order."
+          }
+        }
+      }
+    },
+    "流式内容缺少起始块。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The stream is missing its opening block."
+          }
+        }
+      }
+    },
+    "流式回复不完整。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The streamed reply is incomplete."
+          }
+        }
+      }
+    },
+    "测试连接" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test connection"
+          }
+        }
+      }
+    },
+    "消息" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message"
+          }
+        }
+      }
+    },
+    "添加到提醒事项" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Reminders"
+          }
+        }
+      }
+    },
+    "添加提供商" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add provider"
+          }
+        }
+      }
+    },
+    "添加附件" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add attachment"
+          }
+        }
+      }
+    },
+    "照片" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo"
+          }
+        }
+      }
+    },
+    "照片图库" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo library"
+          }
+        }
+      }
+    },
+    "移除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        }
+      }
+    },
+    "移除%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@"
+          }
+        }
+      }
+    },
+    "管理提供商" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage providers"
+          }
+        }
+      }
+    },
+    "给我三道拍摄小题" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give me three photo challenges"
+          }
+        }
+      }
+    },
+    "编辑 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit %@"
+          }
+        }
+      }
+    },
+    "编辑提供商" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit provider"
+          }
+        }
+      }
+    },
+    "聊天时说「帮我记住」，就可以在这里查看。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask Partner to remember something in a chat. Once you save it, you’ll see it here."
+          }
+        }
+      }
+    },
+    "聊聊那卷胶片 · 示例" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That roll of film · Example"
+          }
+        }
+      }
+    },
+    "自定义服务" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom service"
+          }
+        }
+      }
+    },
+    "要不要给这卷胶片起个题目？\n\n比如「楼下的光」。出门时看一眼楼梯间，回来时再看一眼，同一个地方就有了两张完全不同的照片。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How about giving this roll of film a theme?\n\nTry “The Light Downstairs.” Look at the stairwell on your way out and again when you get home. Same place, two completely different photos."
+          }
+        }
+      }
+    },
+    "记住" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remember"
+          }
+        }
+      }
+    },
+    "记住的事" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memories"
+          }
+        }
+      }
+    },
+    "试聊摄影示例" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try the photography example"
+          }
+        }
+      }
+    },
+    "话题和设置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversations and settings"
+          }
+        }
+      }
+    },
+    "请先在系统提醒事项中创建一个列表。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a list in Reminders first."
+          }
+        }
+      }
+    },
+    "请在系统设置中允许 Partner 访问提醒事项，然后再点添加。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Partner to access Reminders in Settings, then try adding the reminder again."
+          }
+        }
+      }
+    },
+    "请填写服务支持的模型 ID。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a model ID supported by the service."
+          }
+        }
+      }
+    },
+    "请提供简短的标题。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please provide a short title."
+          }
+        }
+      }
+    },
+    "请输入完整的 HTTP 或 HTTPS 服务地址。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a complete HTTP or HTTPS service URL."
+          }
+        }
+      }
+    },
+    "请选择图片、PDF 或 UTF-8 编码的文本文件。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an image, PDF, or UTF-8 text file."
+          }
+        }
+      }
+    },
+    "请选择图片、PDF 或文本文件。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an image, PDF, or text file."
+          }
+        }
+      }
+    },
+    "跳过" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        }
+      }
+    },
+    "还有鸡蛋、番茄和半碗米饭。今晚想少洗一个锅。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I have eggs, tomatoes, and half a bowl of rice. I’d like to keep dinner to one pan tonight."
+          }
+        }
+      }
+    },
+    "还没有保存的偏好" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No saved preferences yet"
+          }
+        }
+      }
+    },
+    "连接 OpenAI Responses 或 Anthropic Messages 服务，用自己的 Key 开始聊天。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect an OpenAI Responses or Anthropic Messages service to chat with your own API key."
+          }
+        }
+      }
+    },
+    "连接中途断开，可重试这条消息。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection was interrupted. You can retry this message."
+          }
+        }
+      }
+    },
+    "连接模型" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect a model"
+          }
+        }
+      }
+    },
+    "连接测试失败：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection test failed: %@"
+          }
+        }
+      }
+    },
+    "连接第一个提供商" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect your first provider"
+          }
+        }
+      }
+    },
+    "连接设置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection settings"
+          }
+        }
+      }
+    },
+    "选择文件" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a file"
+          }
+        }
+      }
+    },
+    "选择模型" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a model"
+          }
+        }
+      }
+    },
+    "那卷胶片里已经拍了什么？隔几个月才洗出来，前半卷有时像以前的自己寄来的一封信。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What have you shot on that roll already? When you develop it months later, the first few frames can feel like a letter from your past self."
+          }
+        }
+      }
+    },
+    "重新请求回复" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry reply"
+          }
+        }
+      }
+    },
+    "重新读取" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        }
+      }
+    },
+    "钥匙串保存失败（%d）。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save to the keychain (%d)."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
