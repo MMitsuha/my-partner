@@ -1,0 +1,86 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "automatic-gradient": "srgb:0.97647,0.93333,0.87843,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "automatic-gradient": "srgb:0.20000,0.16863,0.16078,1.00000"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Aperture",
+      "layers": [
+        {
+          "name": "Copper",
+          "image-name": "Copper.svg",
+          "fill-specializations": [
+            {
+              "value": {
+                "automatic-gradient": "srgb:0.65490,0.32549,0.18039,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "automatic-gradient": "srgb:0.85098,0.56078,0.39608,1.00000"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Umber",
+          "image-name": "Umber.svg",
+          "fill-specializations": [
+            {
+              "value": {
+                "automatic-gradient": "srgb:0.56471,0.27059,0.17647,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "automatic-gradient": "srgb:0.76863,0.48235,0.34118,1.00000"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clay",
+          "image-name": "Clay.svg",
+          "fill-specializations": [
+            {
+              "value": {
+                "automatic-gradient": "srgb:0.72549,0.40000,0.24706,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "automatic-gradient": "srgb:0.89412,0.62745,0.47451,1.00000"
+              }
+            }
+          ]
+        }
+      ],
+      "lighting": "individual",
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.22
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.35
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}

@@ -1,0 +1,146 @@
+import SwiftUI
+
+struct ConversationView: View {
+    let store: PartnerStore
+    @FocusState private var writing: Bool
+    @Environment(\.colorScheme) private var scheme
+    private var paper: Paper { Paper(dark: scheme == .dark) }
+    private var chat: Conversation { store.current }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                #if os(iOS)
+                Button { writing = false; store.panel = .topics } label: { Image(systemName: "sidebar.left") }
+                    .accessibilityLabel("话题和设置").frame(width: 44, height: 44)
+                #endif
+                Text(chat.messages.isEmpty ? "Partner" : chat.title)
+                    .lineLimit(1).font(.subheadline).foregroundStyle(.secondary)
+                Spacer()
+                ProviderSwitcher(store: store).font(.subheadline).foregroundStyle(.secondary)
+                Button { writing = false; store.newChat() } label: { Image(systemName: "square.and.pencil") }
+                    .frame(width: 44, height: 44).accessibilityLabel("开启新话题")
+            }
+            .buttonStyle(.plain).padding(.horizontal, 12)
+            Divider()
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 26) {
+                        if chat.messages.isEmpty {
+                            welcome
+                        } else {
+                            ForEach(chat.messages) { message in
+                                MessageView(message: message, store: store)
+                            }
+                        }
+                        if store.runningID == chat.id {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Signature(size: 18)
+                                if store.partial.isEmpty { ProgressView().controlSize(.small).accessibilityLabel("正在回复") }
+                                else { ReplyMarkdown(source: store.partial).equatable() }
+                            }
+                        } else if chat.messages.last?.role == "user" {
+                            Button("重新请求回复") { store.send(retry: true) }.buttonStyle(.bordered)
+                        }
+                        if !store.exampleChoices.isEmpty {
+                            VStack(alignment: .leading, spacing: 8) {
+                                ForEach(store.exampleChoices, id: \.self) { choice in
+                                    Button(choice) { store.chooseExample(choice) }
+                                        .buttonStyle(.bordered).clipShape(Capsule())
+                                }
+                            }
+                        }
+                        Color.clear.frame(height: 1).id("end")
+                    }
+                    .frame(maxWidth: 630, alignment: .leading).padding(24)
+                    .frame(maxWidth: .infinity)
+                }
+                .onChange(of: chat.id) { _, _ in scroll.scrollTo("end") }
+                .onChange(of: chat.messages.count) { _, _ in scroll.scrollTo("end") }
+                .onChange(of: store.partial) { _, _ in scroll.scrollTo("end") }
+            }
+            composer
+        }
+    }
+
+    private var welcome: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            Signature(size: 26)
+            Text("今天想聊点什么？")
+                .font(.system(.largeTitle, design: .serif, weight: .medium)).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(Opening.allCases, id: \.self) { opening in
+                    Button {
+                        store.setDraft(opening.prompt)
+                        writing = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: opening.symbol).foregroundStyle(paper.rust).frame(width: 22)
+                            Text(opening.rawValue)
+                            Spacer()
+                            Image(systemName: "arrow.up.left").font(.caption).foregroundStyle(.secondary)
+                        }.contentShape(Rectangle()).padding(.vertical, 11)
+                    }.buttonStyle(.plain)
+                    Divider()
+                }
+            }
+            Button { store.openExample() } label: { Label("试聊摄影示例", systemImage: "text.bubble") }
+                .buttonStyle(.plain).foregroundStyle(.secondary).font(.subheadline)
+        }.padding(.top, 22)
+    }
+
+    private var composer: some View {
+        HStack(alignment: .bottom, spacing: 12) {
+            TextField("和 Partner 说说…", text: Binding(get: { chat.draft }, set: { store.setDraft($0) }), axis: .vertical)
+                .textFieldStyle(.plain).lineLimit(1...5).focused($writing).padding(.vertical, 9)
+                .accessibilityLabel("消息")
+            if store.runningID == chat.id {
+                Button { store.stop() } label: { Image(systemName: "stop.circle.fill").font(.title) }
+                    .accessibilityLabel("停止生成")
+            } else {
+                Button { writing = false; store.send() } label: { Image(systemName: "arrow.up.circle.fill").font(.title) }
+                    .disabled(chat.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.runningID != nil)
+                    .keyboardShortcut(.return, modifiers: [.command]).accessibilityLabel("发送")
+            }
+        }
+        .buttonStyle(.plain).padding(10).padding(.leading, 5)
+        .background(paper.rail, in: RoundedRectangle(cornerRadius: 19))
+        .overlay(RoundedRectangle(cornerRadius: 19).stroke(.primary.opacity(0.12)))
+        .padding(.horizontal, 18).padding(.bottom, 12).frame(maxWidth: 690)
+    }
+}
+
+struct MessageView: View {
+    let message: Message
+    let store: PartnerStore
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            if message.role == "assistant" { Signature(size: 18) }
+            else { Text("你").font(.caption).foregroundStyle(.secondary) }
+            if !message.text.isEmpty {
+                ReplyMarkdown(source: message.text).equatable()
+            }
+            ForEach(message.actions) { action in
+                VStack(alignment: .leading, spacing: 8) {
+                    Label(action.kind == .memory ? "记住的事" : "提醒事项", systemImage: action.kind == .memory ? "bookmark" : "bell")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Text(action.title).font(.headline)
+                    if let date = action.date { Text(date.formatted(date: .abbreviated, time: .shortened)).font(.subheadline) }
+                    if action.decision == .pending {
+                        HStack {
+                            Button(action.kind == .memory ? "记住" : "添加到提醒事项") {
+                                Task { await store.decide(action, messageID: message.id, save: true) }
+                            }.buttonStyle(.borderedProminent)
+                            Button("跳过") { Task { await store.decide(action, messageID: message.id, save: false) } }
+                                .buttonStyle(.bordered)
+                        }.disabled(store.confirming.contains(action.id))
+                    } else {
+                        Text(action.decision == .saved ? "已保存" : "未保存").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+}

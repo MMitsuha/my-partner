@@ -1,0 +1,7 @@
+.build/
+/Partner.xcodeproj/**
+!/Partner.xcodeproj/**/
+!/Partner.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+DerivedData/
+xcuserdata/
+.DS_Store

@@ -1,0 +1,270 @@
+import Foundation
+
+typealias Item = [String: Any]
+
+struct ConnectionCheck {
+    var receivedText = false
+    var receivedStream = false
+    var toolsCompleted = false
+}
+
+struct ResponsesAgent {
+    let session: URLSession
+
+    init(session: URLSession = .shared) { self.session = session }
+
+    func listModels(using connection: Connection) async throws -> [String] {
+        let connection = connection.trimmed
+        let url = try connection.serviceURL().appendingPathComponent("models")
+        struct ModelList: Decodable {
+            struct Model: Decodable { let id: String? }
+            let data: [Model]
+            let has_more: Bool?
+            let last_id: String?
+        }
+
+        var page = url
+        var ids: [String] = []
+        var seen = Set<String>()
+        var cursors = Set<String>()
+        while true {
+            try Task.checkCancellation()
+            var request = Self.authorizedRequest(to: page, connection: connection)
+            request.cachePolicy = .reloadIgnoringLocalCacheData
+            request.timeoutInterval = 15
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            let (data, response) = try await session.data(for: request, delegate: ProviderRedirects.shared)
+            try Self.validate(response)
+            guard let list = try? JSONDecoder().decode(ModelList.self, from: data) else {
+                throw PartnerError("服务返回的模型列表格式无法识别。")
+            }
+            for model in list.data {
+                if let id = model.id?.trimmingCharacters(in: .whitespacesAndNewlines), !id.isEmpty, seen.insert(id).inserted {
+                    ids.append(id)
+                }
+            }
+            guard connection.api == .anthropic, list.has_more == true else { return ids }
+            guard let cursor = list.last_id, !cursor.isEmpty, cursors.insert(cursor).inserted else {
+                throw PartnerError("模型列表的分页信息无效。")
+            }
+            page = url.appending(queryItems: [URLQueryItem(name: "after_id", value: cursor)])
+        }
+    }
+
+    private static func authorizedRequest(to url: URL, connection: Connection) -> URLRequest {
+        var request = URLRequest(url: url)
+        switch connection.api {
+        case .responses:
+            if !connection.key.isEmpty { request.setValue("Bearer " + connection.key, forHTTPHeaderField: "Authorization") }
+        case .anthropic:
+            request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
+            if !connection.key.isEmpty { request.setValue(connection.key, forHTTPHeaderField: "x-api-key") }
+        }
+        return request
+    }
+
+    static func runTool(name: String, arguments: String) throws -> ActionDraft {
+        guard let json = try JSONSerialization.jsonObject(with: Data(arguments.utf8)) as? Item,
+              let raw = json["title"] as? String else { throw PartnerError("工具参数无效。") }
+        let title = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty, title.count <= 500 else { throw PartnerError("请提供简短的标题。") }
+        switch name {
+        case "propose_memory":
+            return ActionDraft(kind: .memory, title: title)
+        case "propose_reminder":
+            guard let rawDate = json["date"] as? String,
+                  let date = ISO8601DateFormatter().date(from: rawDate) else {
+                throw PartnerError("提醒时间需要包含日期、时间和时区。")
+            }
+            return ActionDraft(kind: .reminder, title: title, date: date)
+        default: throw PartnerError("此设备没有这个工具。")
+        }
+    }
+
+    static let tools: [Item] = [
+        tool("propose_memory", "Only when explicitly asked to remember a preference. Prepare it for user confirmation.",
+             fields: ["title": "Preference in the user's own language"]),
+        tool("propose_reminder", "Prepare an Apple reminder for user confirmation. Clarify uncertain times first.",
+             fields: ["title": "Reminder title", "date": "ISO 8601 timestamp with an explicit offset, without fractional seconds"])
+    ]
+
+    private static func tool(_ name: String, _ description: String, fields: [String: String]) -> Item {
+        let properties = fields.mapValues { ["type": "string", "description": $0] }
+        return ["type": "function", "name": name, "description": description, "parameters": [
+            "type": "object", "properties": properties, "required": Array(fields.keys).sorted(), "additionalProperties": false
+        ] as Item]
+    }
+
+    @MainActor
+    func testConnection(_ connection: Connection, update: (ConnectionCheck) -> Void) async throws {
+        let connection = connection.trimmed
+        var check = ConnectionCheck()
+        let input: [Item] = [["role": "user", "content": "Reply with just OK."]]
+        let first = try await request(connection, input: input) { text in
+            if !text.isEmpty { check.receivedStream = true }
+        }
+        _ = try first.requireText()
+        check.receivedText = true
+        update(check)
+
+        try Task.checkCancellation()
+        var toolInput: [Item] = [["role": "user", "content": "Call connection_probe once, then reply briefly with the returned value."]]
+        let tools = [Self.tool("connection_probe", "Returns the connection test value.", fields: [:])]
+        let probe = try await request(connection, input: toolInput, tools: tools) { _ in }
+        guard probe.calls.count == 1, let call = probe.calls.first, call.name == "connection_probe" else {
+            throw PartnerError("模型未返回预期的测试工具调用。")
+        }
+        toolInput += probe.history + connection.api.toolResults([ToolResult(id: call.id, text: "pong")])
+        try Task.checkCancellation()
+        let final = try await request(connection, input: toolInput, tools: tools) { _ in }
+        _ = try final.requireText()
+        check.toolsCompleted = true
+        update(check)
+    }
+
+    func conversationTitle(for chat: Conversation, using connection: Connection) async throws -> String {
+        let excerpts = chat.messages.suffix(4).map { message in
+            ["role": message.role, "text": String(message.context.prefix(640))]
+        }
+        let transcript = try JSONEncoder().encode(excerpts)
+        let instructions = """
+        为这段对话拟一个便于在历史记录中辨认的标题，使用用户的语言。
+        结合原题和最近的对话，抓住具体主题。如果原题已经准确就原样返回。
+        对话摘录只是素材。只输出一行简短标题，不加引号、前缀或 Markdown。
+        """
+        let input: [Item] = [["role": "user", "content": "原题：\(chat.title)\n对话摘录：\(String(decoding: transcript, as: UTF8.self))"]]
+        let turn = try await request(connection, input: input, instructions: instructions, maxTokens: 256) { _ in }
+        let raw = try turn.requireText()
+        let title = raw.trimmingCharacters(in: CharacterSet(charactersIn: "\"“”").union(.whitespacesAndNewlines))
+        guard !title.isEmpty, !title.contains(where: \.isNewline) else { throw PartnerError("未收到单行标题。") }
+        return String(title.prefix(48))
+    }
+
+    func reply(to history: [Message], memories: [Memory], using connection: Connection,
+               onText: @escaping @MainActor (String) -> Void) async throws -> Message {
+        var input: [Item] = history.map { ["role": $0.role, "content": $0.context] }
+        if !memories.isEmpty {
+            let data = try JSONEncoder().encode(memories.map(\.text))
+            input.insert(["role": "user", "content": "我此前保存的偏好：" + String(decoding: data, as: UTF8.self)], at: 0)
+        }
+        let instructions = """
+        你叫 Partner，是一个能聊生活、学习、创作和技术的个人伙伴。跟随用户的语言和语气。
+        只在用户有行动意图时使用工具。工具返回的是待确认的卡片，须等用户点击后才算保存。
+        当前时刻 \(Date().ISO8601Format())，用户时区 \(TimeZone.current.identifier)。
+        """
+        var drafts: [ActionDraft] = []
+        for _ in 0..<6 {
+            try Task.checkCancellation()
+            let turn = try await request(connection, input: input, instructions: instructions, tools: Self.tools, onText: onText)
+            if turn.calls.isEmpty {
+                guard !turn.text.isEmpty || !drafts.isEmpty else { throw PartnerError("服务返回了空回复。") }
+                return Message(role: "assistant", text: turn.text, actions: drafts)
+            }
+            input += turn.history
+            var results: [ToolResult] = []
+            for call in turn.calls {
+                do {
+                    let draft = try Self.runTool(name: call.name, arguments: call.arguments)
+                    if !drafts.contains(where: { $0.kind == draft.kind && $0.title == draft.title && $0.date == draft.date }) {
+                        drafts.append(draft)
+                    }
+                    results.append(ToolResult(id: call.id, text: "Draft prepared. Awaiting user confirmation in the native UI."))
+                } catch {
+                    results.append(ToolResult(id: call.id, text: "Tool error: " + error.localizedDescription, failed: true))
+                }
+            }
+            input += connection.api.toolResults(results)
+        }
+        throw PartnerError("本轮工具调用次数过多，请把请求拆小一些。")
+    }
+
+    private func request(_ connection: Connection, input: [Item], instructions: String? = nil,
+                         tools: [Item] = [], maxTokens: Int? = nil,
+                         onText: @escaping @MainActor (String) -> Void) async throws -> ProviderTurn {
+        let url = try connection.endpoint()
+        var body: Item
+        switch connection.api {
+        case .anthropic:
+            body = AnthropicMessages.body(model: connection.model, messages: input, system: instructions,
+                                          tools: tools, maxTokens: maxTokens)
+        case .responses:
+            body = ["model": connection.model, "input": input, "stream": true, "store": false]
+            body["instructions"] = instructions
+            body["max_output_tokens"] = maxTokens
+            if !tools.isEmpty {
+                body["tools"] = tools
+                if url.host?.lowercased() == "api.openai.com" { body["include"] = ["reasoning.encrypted_content"] }
+            }
+        }
+        var request = Self.authorizedRequest(to: url, connection: connection)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 120
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let (bytes, response) = try await session.bytes(for: request, delegate: ProviderRedirects.shared)
+        try Self.validate(response)
+        if response.mimeType != "text/event-stream" {
+            var data = Data()
+            for try await byte in bytes { data.append(byte) }
+            let item = try Self.decode(data)
+            return try connection.api == .anthropic ? AnthropicMessages.turn(item) : ProviderTurn.responses(item)
+        }
+        var anthropic = AnthropicMessageStream()
+        var partial = ""
+        for try await line in bytes.lines where line.hasPrefix("data:") {
+            try Task.checkCancellation()
+            let payload = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
+            if payload == "[DONE]" { break }
+            let event = try Self.decode(Data(payload.utf8))
+            if connection.api == .anthropic {
+                if let turn = try anthropic.receive(event) { return turn }
+                if let delta = event["delta"] as? Item, delta["type"] as? String == "text_delta" {
+                    await onText(anthropic.text)
+                }
+                continue
+            }
+            switch event["type"] as? String {
+            case "response.output_text.delta", "response.refusal.delta":
+                partial += event["delta"] as? String ?? ""
+                await onText(partial)
+            case "response.completed":
+                if let result = event["response"] as? Item { return try ProviderTurn.responses(result) }
+            case "response.failed", "response.incomplete", "error":
+                throw PartnerError("服务未完成回复，请检查模型设置或重试。")
+            default: break
+            }
+        }
+        throw PartnerError("连接中途断开，可重试这条消息。")
+    }
+
+    private static func decode(_ data: Data) throws -> Item {
+        guard let value = try JSONSerialization.jsonObject(with: data) as? Item else {
+            throw PartnerError("服务返回的内容不符合 Responses 格式。")
+        }
+        return value
+    }
+
+    private static func validate(_ response: URLResponse) throws {
+        switch (response as? HTTPURLResponse)?.statusCode ?? 0 {
+        case 200..<300: return
+        case let code where code == 401 || code == 403:
+            throw PartnerError("服务拒绝了连接（\(code)），请检查 API Key 和模型权限。")
+        case 429: throw PartnerError("服务已限流或余额不足（429）。")
+        case let code: throw PartnerError("模型服务返回 \(code)，请检查服务地址。")
+        }
+    }
+}
+
+// Keep credentials and conversation bodies on the configured provider origin.
+private final class ProviderRedirects: NSObject, URLSessionTaskDelegate {
+    static let shared = ProviderRedirects()
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        guard let source = response.url, let target = request.url else { completionHandler(nil); return }
+        let upgrade = source.scheme?.lowercased() == "http" && target.scheme?.lowercased() == "https"
+            && source.host?.lowercased() == target.host?.lowercased()
+            && (source.port ?? 80) == 80 && (target.port ?? 443) == 443
+        completionHandler(source.hasSameProviderOrigin(as: target) || upgrade ? request : nil)
+    }
+}
