@@ -27,6 +27,11 @@ struct PartnerApp: App {
             }
         }
         #endif
+        #if os(macOS)
+        Settings {
+            SettingsView(calendarTool: store.calendarTool)
+        }
+        #endif
     }
 }
 
@@ -84,6 +89,9 @@ struct RootView: View {
                 case .topics: TopicList(store: store)
                 case .memory: MemoryPanel(store: store)
                 case .connection: ProviderPanel(store: store)
+                #if os(iOS)
+                case .settings: SettingsView(calendarTool: store.calendarTool)
+                #endif
                 }
             }
             #if os(macOS)
@@ -100,7 +108,6 @@ struct RootView: View {
 
 struct TopicList: View {
     let store: PartnerStore
-    @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             Signature(size: 25)
@@ -119,6 +126,11 @@ struct TopicList: View {
             }
             Button { store.panel = .memory } label: { Label("记住的事", systemImage: "bookmark") }
             Button { store.panel = .connection } label: { Label("模型提供商", systemImage: "slider.horizontal.3") }
+            #if os(macOS)
+            SettingsLink { Label("设置", systemImage: "gearshape") }
+            #else
+            Button { store.panel = .settings } label: { Label("设置", systemImage: "gearshape") }
+            #endif
         }
         .labelStyle(TopicActionLabelStyle())
         .buttonStyle(.plain).padding(20)

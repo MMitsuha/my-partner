@@ -2,6 +2,44 @@ import XCTest
 import Network
 
 final class PhoneFlowTests: XCTestCase {
+    func testCalendarToolSettingPersistsAcrossLaunches() throws {
+        #if !targetEnvironment(simulator)
+        throw XCTSkip("使用模拟器中的独立设置。")
+        #endif
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment["PARTNER_TEST_LIBRARY"] = UUID().uuidString
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        let calendar = app.switches["calendarToolToggle"]
+        let switchControl = calendar.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5))
+        let writer = app.switches["calendarWriteToolToggle"]
+        let writeControl = writer.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5))
+
+        app.launch()
+        app.buttons["话题和设置"].tap()
+        app.buttons["设置"].tap()
+        XCTAssertTrue(calendar.waitForExistence(timeout: 5))
+        XCTAssertEqual(calendar.value as? String, "0")
+        XCTAssertEqual(writer.value as? String, "0")
+        writeControl.tap()
+        XCTAssertEqual(writer.value as? String, "1")
+        XCTAssertEqual(calendar.value as? String, "0")
+        app.buttons["完成"].tap()
+
+        app.terminate()
+        app.launch()
+        app.buttons["话题和设置"].tap()
+        app.buttons["设置"].tap()
+        XCTAssertTrue(calendar.waitForExistence(timeout: 5))
+        XCTAssertEqual(writer.value as? String, "1")
+        XCTAssertEqual(calendar.value as? String, "0")
+        switchControl.tap()
+        XCTAssertEqual(calendar.value as? String, "1")
+        writeControl.tap()
+        XCTAssertEqual(writer.value as? String, "0")
+        XCTAssertEqual(calendar.value as? String, "1")
+    }
+
     func testEnglishExampleContinuesAfterSwitchingToChinese() throws {
         #if !targetEnvironment(simulator)
         throw XCTSkip("使用模拟器中的独立会话库。")

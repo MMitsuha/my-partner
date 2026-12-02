@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "首次查询时，系统会请求日历权限。查询到的日程标题和时间会发送给当前对话使用的模型提供商。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the first lookup, the system asks for calendar access. Event titles and times from the lookup are sent to the model provider used in this conversation."
+          }
+        }
+      }
+    },
     "（附件已移除）" : {
       "localizations" : {
         "en" : {
@@ -37,6 +47,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Agent 工具" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent Tools"
           }
         }
       }
@@ -133,6 +153,16 @@
         }
       }
     },
+    "你确认后，Partner 会将新日程添加到系统默认日历。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After you confirm, Partner adds the event to your default calendar."
+          }
+        }
+      }
+    },
     "使用固定测试消息，最多发起 3 次模型请求。" : {
       "localizations" : {
         "en" : {
@@ -199,6 +229,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recent conversations"
+          }
+        }
+      }
+    },
+    "写入日历" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Calendar Events"
           }
         }
       }
@@ -493,6 +533,16 @@
         }
       }
     },
+    "开始时间" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
     "忘记" : {
       "localizations" : {
         "en" : {
@@ -649,6 +699,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn’t convert the image “%@”."
+          }
+        }
+      }
+    },
+    "日历日程" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar Event"
           }
         }
       }
@@ -1043,6 +1103,16 @@
         }
       }
     },
+    "添加到日历" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Calendar"
+          }
+        }
+      }
+    },
     "添加提供商" : {
       "localizations" : {
         "en" : {
@@ -1109,6 +1179,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manage providers"
+          }
+        }
+      }
+    },
+    "结束时间" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
           }
         }
       }
@@ -1203,6 +1283,16 @@
         }
       }
     },
+    "设置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
     "试聊摄影示例" : {
       "localizations" : {
         "en" : {
@@ -1223,12 +1313,62 @@
         }
       }
     },
+    "请先在 Partner 的设置中启用写入日历。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable calendar writing in Partner settings first."
+          }
+        }
+      }
+    },
+    "请先在 Partner 的设置中启用日历工具。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable the calendar tool in Partner settings first."
+          }
+        }
+      }
+    },
     "请先在系统提醒事项中创建一个列表。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Create a list in Reminders first."
+          }
+        }
+      }
+    },
+    "请先在系统日历中设置默认日历。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set a default calendar in the system Calendar app first."
+          }
+        }
+      }
+    },
+    "请在系统设置中允许 Partner 写入日历，然后重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Partner to add calendar events in system settings, then try again."
+          }
+        }
+      }
+    },
+    "请在系统设置中允许 Partner 完全访问日历，然后重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Partner full calendar access in system settings, then try again."
           }
         }
       }
@@ -1249,6 +1389,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter a model ID supported by the service."
+          }
+        }
+      }
+    },
+    "请提供带时区的开始和结束时间，查询范围最多 31 天。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provide a start and end time with a time zone. The date range can be up to 31 days."
+          }
+        }
+      }
+    },
+    "请提供带时区的日程开始和结束时间，结束时间须晚于开始时间。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provide a start and end time with a time zone. The end must be after the start."
           }
         }
       }
@@ -1289,6 +1449,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose an image, PDF, or text file."
+          }
+        }
+      }
+    },
+    "读取日历日程" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read Calendar Events"
           }
         }
       }

@@ -143,13 +143,23 @@ struct MessageView: View {
             }
             ForEach(message.actions) { action in
                 VStack(alignment: .leading, spacing: 8) {
-                    Label(action.kind == .memory ? "记住的事" : "提醒事项", systemImage: action.kind == .memory ? "bookmark" : "bell")
+                    Label(action.kind.cardTitle, systemImage: action.kind.cardIcon)
                         .font(.caption).foregroundStyle(.secondary)
                     Text(action.title).font(.headline)
-                    if let date = action.date { Text(date, format: .dateTime.year().month(.abbreviated).day().hour().minute()).font(.subheadline) }
+                    if let date = action.date {
+                        if let end = action.endDate {
+                            VStack(alignment: .leading, spacing: 4) {
+                                LabeledContent("开始时间") { Text(date, format: Self.actionDateFormat) }
+                                LabeledContent("结束时间") { Text(end, format: Self.actionDateFormat) }
+                            }
+                            .font(.subheadline)
+                        } else {
+                            Text(date, format: Self.actionDateFormat).font(.subheadline)
+                        }
+                    }
                     if action.decision == .pending {
                         HStack {
-                            Button(action.kind == .memory ? "记住" : "添加到提醒事项") {
+                            Button(action.kind.confirmTitle) {
                                 Task { await store.decide(action, messageID: message.id, save: true) }
                             }.buttonStyle(.borderedProminent)
                             Button("跳过") { Task { await store.decide(action, messageID: message.id, save: false) } }
@@ -163,5 +173,33 @@ struct MessageView: View {
                 .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private static let actionDateFormat = Date.FormatStyle.dateTime.year().month(.abbreviated).day().hour().minute()
+}
+
+private extension Proposal {
+    var cardTitle: LocalizedStringKey {
+        switch self {
+        case .memory: "记住的事"
+        case .reminder: "提醒事项"
+        case .calendarEvent: "日历日程"
+        }
+    }
+
+    var cardIcon: String {
+        switch self {
+        case .memory: "bookmark"
+        case .reminder: "bell"
+        case .calendarEvent: "calendar"
+        }
+    }
+
+    var confirmTitle: LocalizedStringKey {
+        switch self {
+        case .memory: "记住"
+        case .reminder: "添加到提醒事项"
+        case .calendarEvent: "添加到日历"
+        }
     }
 }

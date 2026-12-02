@@ -6,7 +6,10 @@ struct PartnerError: LocalizedError {
     var errorDescription: String? { message }
 }
 
-enum Proposal: String, Codable { case memory, reminder }
+enum Proposal: String, Codable {
+    case memory, reminder
+    case calendarEvent = "calendar_event"
+}
 enum Decision: String, Codable { case pending, saved, dismissed }
 
 struct ActionDraft: Identifiable, Codable {
@@ -14,6 +17,7 @@ struct ActionDraft: Identifiable, Codable {
     var kind: Proposal
     var title: String
     var date: Date?
+    var endDate: Date?
     var decision: Decision = .pending
 }
 
@@ -29,7 +33,8 @@ struct Message: Identifiable, Codable {
     var context: String {
         let receipts = actions.map { action in
             let time = action.date.map { " " + $0.ISO8601Format() } ?? ""
-            return "[\(action.kind.rawValue) \(action.decision.rawValue)] \(action.title)\(time)"
+            let end = action.endDate.map { " – " + $0.ISO8601Format() } ?? ""
+            return "[\(action.kind.rawValue) \(action.decision.rawValue)] \(action.title)\(time)\(end)"
         }
         return ([text] + receipts).filter { !$0.isEmpty }.joined(separator: "\n")
     }

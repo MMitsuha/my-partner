@@ -2,12 +2,19 @@ import Foundation
 import Observation
 import EventKit
 
-enum Panel: String, Identifiable { case topics, memory, connection; var id: String { rawValue } }
+enum Panel: String, Identifiable {
+    case topics, memory, connection
+    #if os(iOS)
+    case settings
+    #endif
+    var id: String { rawValue }
+}
 
 @MainActor @Observable
 final class PartnerStore {
     private(set) var library: Library
     private(set) var providers = ProviderCatalog()
+    let calendarTool: CalendarTool
     @ObservationIgnored private let credentials: CredentialStore
     var panel: Panel?
     var notice: String?
@@ -24,13 +31,16 @@ final class PartnerStore {
     @ObservationIgnored private var hasUnsavedDraft = false
     private(set) var libraryLoadError: Error?
 
-    init(file: URL? = nil, agent: ResponsesAgent = ResponsesAgent(), credentials: CredentialStore = CredentialStore()) {
+    init(file: URL? = nil, agent: ResponsesAgent = ResponsesAgent(), credentials: CredentialStore = CredentialStore(),
+         calendarTool: CalendarTool? = nil) {
         self.agent = agent
         let appFolder = URL.applicationSupportDirectory.appending(path: "Partner")
+        var defaults = UserDefaults.standard
         #if DEBUG && targetEnvironment(simulator)
         if let name = ProcessInfo.processInfo.environment["PARTNER_TEST_LIBRARY"], let id = UUID(uuidString: name) {
             self.file = appFolder.appending(path: "UITests/\(id.uuidString).json")
             self.credentials = CredentialStore(account: "uitest-\(id.uuidString)")
+            defaults = UserDefaults(suiteName: "Partner.UITests.\(id.uuidString)") ?? .standard
         } else {
             self.file = file ?? appFolder.appending(path: "library.json")
             self.credentials = credentials
@@ -39,6 +49,7 @@ final class PartnerStore {
         self.file = file ?? appFolder.appending(path: "library.json")
         self.credentials = credentials
         #endif
+        self.calendarTool = calendarTool ?? CalendarTool(defaults: defaults)
         let chat = Conversation()
         library = Library(conversations: [chat], selectedID: chat.id)
         loadLibrary()
@@ -271,7 +282,8 @@ final class PartnerStore {
                 run = nil
             }
             do {
-                let message = try await agent.reply(to: history, memories: memories, using: connection, files: attachmentFiles) { writer.yield($0) }
+                let message = try await agent.reply(to: history, memories: memories, using: connection,
+                                                    files: attachmentFiles, calendarTool: calendarTool) { writer.yield($0) }
                 try Task.checkCancellation()
                 changeChat(chat.id) { $0.messages.append(message) }
                 updateTitle(for: chat.id, using: connection)
@@ -318,9 +330,10 @@ final class PartnerStore {
         defer { confirming.remove(action.id) }
         do {
             if save {
-                switch action.kind {
-                case .memory: library.memories.append(Memory(id: action.id, text: action.title))
-                case .reminder: try await saveReminder(action)
+                switch stored.kind {
+                case .memory: library.memories.append(Memory(id: stored.id, text: stored.title))
+                case .reminder: try await saveReminder(stored)
+                case .calendarEvent: try await calendarTool.save(stored)
                 }
             }
             changeChat(chat.id) {
