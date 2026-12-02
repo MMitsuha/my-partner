@@ -14,7 +14,7 @@ enum Proposal: String, Codable {
 }
 enum Decision: String, Codable { case pending, saved, dismissed, contactCreationUnverified }
 
-struct ActionDraft: Identifiable, Codable {
+struct ActionDraft: Identifiable, Codable, Equatable {
     var id = UUID()
     var kind: Proposal
     var title: String
@@ -25,7 +25,7 @@ struct ActionDraft: Identifiable, Codable {
     var decision: Decision = .pending
 }
 
-struct Message: Identifiable, Codable {
+struct Message: Identifiable, Codable, Equatable {
     var id = UUID()
     var role: String
     var text: String
@@ -80,6 +80,9 @@ struct Library: Codable {
     var conversations: [Conversation] = []
     var memories: [Memory] = []
     var selectedID: UUID?
+    var syncEnabled: Bool?
+    var cloud: CloudCheckpoint?
+    var importedActions: Set<UUID>?
 }
 
 enum Opening: String, CaseIterable, Codable {

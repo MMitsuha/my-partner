@@ -37,6 +37,7 @@ Partner 会在对话里列出提醒内容和时间。点 **「添加到提醒事
 | 功能 | 用法 |
 | --- | --- |
 | **对话** | 查看实时渲染的 Markdown 回复，回到历史话题继续编辑草稿，或用自动生成的标题找到之前的对话。 |
+| **iCloud 同步** | 在同一 Apple 账户的各台设备上打开「设置 → iCloud 同步对话」，即可从话题列表继续已有对话。应用在前台自动同步，也可点「立即同步」。 |
 | **附件** | 从照片图库或文件选择器添加图片、PDF 和 UTF-8 文本，和模型一起讨论附件内容。 |
 | **记忆** | 说「记住我喜欢一锅做饭」，点「记住」后保存。之后可在「记住的事」里查看或删除。 |
 | **提醒** | 在聊天中提出提醒，核对卡片上的内容和时间后，将它添加到 Apple 的「提醒事项」。 |
@@ -78,13 +79,17 @@ python3 script/build.py macos Release
 python3 script/build.py ios-simulator Debug
 ```
 
-需要开发团队签名时，在生成工程前将 `XCODE_DEVELOPMENT_TEAM` 设为自己的 Apple Developer Team ID。
+测试 iCloud 时，在生成工程前将 `XCODE_DEVELOPMENT_TEAM` 设为自己的 Apple Developer Team ID。在 Apple Developer 中为 App ID 开启 iCloud / CloudKit，并关联 `iCloud.app.mypartner.native` 容器。使用自己的 App ID 和容器时，在 `project.yml` 中同时更新 `PRODUCT_BUNDLE_IDENTIFIER` 和 `PARTNER_CLOUD_IDENTIFIER`。在 Xcode 的 Signing & Capabilities 中为 iOS 和 macOS 准备包含该容器的描述文件，再在登录同一 iCloud 账户的两台设备上运行。
+
+发布前，在开发环境用一条带附件的对话验证上传和下载，然后在 CloudKit Console 将 `PartnerTopic`（`history` 为 Asset）和 `PartnerAttachment`（`file` 为 Asset，`topic` 为 Reference）的 schema 部署到生产环境。只需本地构建和核心测试时，可取消设置 `XCODE_DEVELOPMENT_TEAM`、`DEVELOPMENT_TEAM` 和 `TEAM` 后生成工程，Mac 版会使用本地签名。
 
 </details>
 
 ## 数据与模型请求
 
-对话、草稿、附件和已确认的偏好保存在当前设备。提供商配置和 API Key 保存在系统钥匙串。
+iCloud 同步默认关闭。开启后，Partner 将已有话题的标题、消息、推理内容、已发送的附件和确认卡状态写入当前用户的 CloudKit 私有数据库。离线时可以继续聊天，下次同步会合并两端新增的消息。待处理的确认卡在创建它的设备上操作。关闭同步后，本机和云端已有的副本都会保留。
+
+草稿、草稿附件、当前选中的话题和已确认的偏好保存在当前设备。提供商配置和 API Key 保存在系统钥匙串。
 
 发送消息时，当前话题的对话内容、附件和已保存的偏好会发给所选的模型服务。每轮回复完成后，Partner 会向同一服务请求一个简短的标题，请求包含现有标题和最近最多四条消息的文字摘录。
 

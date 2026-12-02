@@ -36,7 +36,7 @@ struct RootView: View {
                 case .connection: ProviderPanel(store: store)
                 #if os(iOS)
                 case .settings:
-                    SettingsView(calendarTool: store.calendarTool, locationTool: store.locationTool, contactsTool: store.contactsTool)
+                    SettingsView(store: store)
                 #endif
                 }
             }

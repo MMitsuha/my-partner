@@ -2,7 +2,7 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-struct ChatAttachment: Identifiable, Codable {
+struct ChatAttachment: Identifiable, Codable, Hashable {
     let id: UUID
     let name: String
     let mimeType: String

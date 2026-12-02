@@ -1,9 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @Bindable var calendarTool: CalendarTool
-    @Bindable var locationTool: LocationTool
-    @Bindable var contactsTool: ContactsTool
+    let store: PartnerStore
     #if os(iOS)
     @Environment(\.dismiss) private var dismiss
     #endif
@@ -28,7 +26,25 @@ struct SettingsView: View {
     }
 
     private var form: some View {
-        Form {
+        @Bindable var calendarTool = store.calendarTool
+        @Bindable var locationTool = store.locationTool
+        @Bindable var contactsTool = store.contactsTool
+        return Form {
+            Section {
+                Toggle(isOn: Binding(get: { store.syncEnabled }, set: store.setSyncEnabled)) {
+                    Label("iCloud 同步对话", systemImage: "icloud")
+                }
+                .accessibilityIdentifier("conversationSyncToggle")
+                if store.syncEnabled {
+                    if store.isSyncing { ProgressView("正在同步对话…") }
+                    else {
+                        if let status = store.syncStatus { Text(status).font(.footnote).foregroundStyle(.secondary) }
+                        Button("立即同步") { store.syncNow() }
+                    }
+                }
+            } footer: {
+                Text("开启后，已有对话和已发送的附件会同步到当前 iCloud 账户。草稿和记忆仅保存在本机。")
+            }
             Section {
                 Toggle(isOn: $calendarTool.isEnabled) {
                     Label("读取日历日程", systemImage: "calendar")

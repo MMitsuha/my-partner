@@ -18,6 +18,8 @@ final class PhoneFlowTests: XCTestCase {
         app.launch()
         app.buttons["话题和设置"].tap()
         app.buttons["设置"].tap()
+        XCTAssertTrue(app.switches["conversationSyncToggle"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.switches["conversationSyncToggle"].value as? String, "0")
         XCTAssertTrue(calendar.waitForExistence(timeout: 5))
         XCTAssertEqual(calendar.value as? String, "0")
         XCTAssertEqual(writer.value as? String, "0")

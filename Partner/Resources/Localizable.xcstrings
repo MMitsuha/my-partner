@@ -1,6 +1,106 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "iCloud 中的对话存储已删除。已关闭同步，本机对话已保留。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversation storage was deleted from iCloud. Sync is off and your conversations are still on this device."
+          }
+        }
+      }
+    },
+    "iCloud 同步对话" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync conversations with iCloud"
+          }
+        }
+      }
+    },
+    "正在同步对话…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncing conversations…"
+          }
+        }
+      }
+    },
+    "立即同步" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync Now"
+          }
+        }
+      }
+    },
+    "开启后，已有对话和已发送的附件会同步到当前 iCloud 账户。草稿和记忆仅保存在本机。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn this on to sync existing conversations and sent attachments with your current iCloud account. Drafts and memories stay on this device."
+          }
+        }
+      }
+    },
+    "请在创建此卡片的设备上确认。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm on the device where this card was created."
+          }
+        }
+      }
+    },
+    "此版本需要使用支持 iCloud 的开发团队签名才能同步。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync requires a build signed by a development team with iCloud enabled."
+          }
+        }
+      }
+    },
+    "请在系统设置中检查 iCloud 账户，再重试同步。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check your iCloud account in system settings, then try syncing again."
+          }
+        }
+      }
+    },
+    "iCloud 账户已更换。要将本机对话同步到当前账户，请关闭后重新开启同步。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iCloud account has changed. To sync the conversations on this device with the current account, turn sync off and on again."
+          }
+        }
+      }
+    },
+    "上次同步：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last synced at %@"
+          }
+        }
+      }
+    },
     "首次查询时，系统会请求日历权限。查询到的日程标题和时间会发送给当前对话使用的模型提供商。" : {
       "localizations" : {
         "en" : {

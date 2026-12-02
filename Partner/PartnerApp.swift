@@ -1,4 +1,5 @@
 import SwiftUI
+import CloudKit
 
 @main
 struct PartnerApp: App {
@@ -8,6 +9,16 @@ struct PartnerApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(store: store)
+                .task(id: scenePhase == .active && store.syncEnabled) {
+                    guard scenePhase == .active, store.syncEnabled else { return }
+                    while !Task.isCancelled {
+                        store.syncNow()
+                        do { try await Task.sleep(for: .seconds(30)) } catch { return }
+                    }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: .CKAccountChanged)) { _ in
+                    store.cloudAccountChanged()
+                }
                 #if os(macOS)
                 .frame(minWidth: 720, minHeight: 520)
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
@@ -29,7 +40,7 @@ struct PartnerApp: App {
         #endif
         #if os(macOS)
         Settings {
-            SettingsView(calendarTool: store.calendarTool, locationTool: store.locationTool, contactsTool: store.contactsTool)
+            SettingsView(store: store)
         }
         #endif
     }

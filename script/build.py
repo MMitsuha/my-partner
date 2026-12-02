@@ -25,6 +25,8 @@ def generate_project():
         if team:
             signing = {
                 "DEVELOPMENT_TEAM": team,
+                "PARTNER_MAC_CLOUD_CONTAINER": "$(PARTNER_CLOUD_IDENTIFIER)",
+                "PARTNER_MAC_ENTITLEMENTS": "Config/Partner-macOS-Cloud.entitlements",
                 "CODE_SIGN_STYLE": "Automatic",
                 "CODE_SIGN_STYLE[sdk=macosx*]": "Automatic",
                 "CODE_SIGN_IDENTITY[sdk=macosx*]": "Apple Development",

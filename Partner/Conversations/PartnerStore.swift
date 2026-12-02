@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import CloudKit
 
 enum Panel: String, Identifiable {
     case topics, memory, connection
@@ -24,6 +25,7 @@ final class PartnerStore {
     private(set) var confirming = Set<UUID>()
     @ObservationIgnored private var run: Task<Void, Never>?
     @ObservationIgnored private var titleTasks: [UUID: Task<Void, Never>] = [:]
+    @ObservationIgnored private let makeSync: () throws -> any ConversationSyncing
     @ObservationIgnored private let agent: ResponsesAgent
     @ObservationIgnored private let file: URL
     private let reminderTool = ReminderTool()
@@ -33,7 +35,9 @@ final class PartnerStore {
     private(set) var libraryLoadError: Error?
 
     init(file: URL? = nil, agent: ResponsesAgent = ResponsesAgent(), credentials: CredentialStore = CredentialStore(),
-         calendarTool: CalendarTool? = nil, contactsTool: ContactsTool? = nil) {
+         calendarTool: CalendarTool? = nil, contactsTool: ContactsTool? = nil,
+         makeSync: @escaping () throws -> any ConversationSyncing = { try CloudConversationSync() }) {
+        self.makeSync = makeSync
         self.agent = agent
         let appFolder = URL.applicationSupportDirectory.appending(path: "Partner")
         var defaults = UserDefaults.standard
@@ -106,7 +110,7 @@ final class PartnerStore {
     private func changeChat(_ id: UUID, _ edit: (inout Conversation) -> Void) {
         guard let i = library.conversations.firstIndex(where: { $0.id == id }) else { return }
         edit(&library.conversations[i])
-        persist()
+        if persist() { syncNow() }
     }
 
     private func saveChat(_ updated: Conversation, at index: Int) -> Bool {
@@ -116,6 +120,7 @@ final class PartnerStore {
             library.conversations[index] = original
             return false
         }
+        syncNow()
         return true
     }
 
@@ -142,6 +147,92 @@ final class PartnerStore {
 
     func flushDraft() {
         if hasUnsavedDraft { persist() }
+    }
+
+    var syncEnabled: Bool { library.syncEnabled == true }
+    private(set) var isSyncing = false
+    private(set) var syncStatus: String?
+    @ObservationIgnored private var syncTask: Task<Void, Never>?
+    @ObservationIgnored private var canBindNewAccount = false
+    @ObservationIgnored private var retryAfter: Date?
+
+    func setSyncEnabled(_ enabled: Bool) {
+        guard libraryLoadError == nil, syncEnabled != enabled else { return }
+        let original = library.syncEnabled
+        library.syncEnabled = enabled
+        guard persist() else { library.syncEnabled = original; return }
+        syncTask?.cancel()
+        syncTask = nil
+        isSyncing = false
+        syncStatus = nil
+        retryAfter = nil
+        canBindNewAccount = enabled
+        if enabled { syncNow() }
+    }
+
+    func cloudAccountChanged() {
+        syncTask?.cancel()
+        syncTask = nil
+        isSyncing = false
+        canBindNewAccount = false
+        retryAfter = nil
+        syncNow()
+    }
+
+    func syncNow() {
+        guard syncEnabled, libraryLoadError == nil, !isSyncing,
+              retryAfter.map({ $0 <= Date() }) ?? true else { return }
+        isSyncing = true
+        syncTask = Task {
+            defer {
+                if !Task.isCancelled {
+                    isSyncing = false
+                    syncTask = nil
+                }
+            }
+            do {
+                let sync = try makeSync()
+                let account = try await sync.account()
+                try Task.checkCancellation()
+                if library.cloud?.account != account {
+                    guard library.cloud == nil || canBindNewAccount else {
+                        throw PartnerError("iCloud 账户已更换。要将本机对话同步到当前账户，请关闭后重新开启同步。")
+                    }
+                    let previous = library.cloud
+                    library.cloud = CloudCheckpoint(account: account)
+                    guard persist() else { library.cloud = previous; syncStatus = notice; return }
+                }
+                canBindNewAccount = false
+                guard let checkpoint = library.cloud else { return }
+                let sent = library.syncTopics
+                let next = try await sync.exchange(local: sent, checkpoint: checkpoint, files: attachmentFiles)
+                try Task.checkCancellation()
+                if next != checkpoint {
+                    let previous = library
+                    library.applyCloud(next, sent: sent)
+                    guard persist() else { library = previous; syncStatus = notice; return }
+                    let oldFiles = Set(previous.conversations.flatMap { CloudTopic($0).attachments })
+                    let newFiles = Set(library.conversations.flatMap { CloudTopic($0).attachments })
+                    for file in oldFiles.subtracting(newFiles) { deleteAttachmentFile(file) }
+                }
+                syncStatus = String(localized: "上次同步：\(Date().formatted(date: .omitted, time: .standard))")
+            } catch {
+                guard !Task.isCancelled else { return }
+                if let cloudError = error as? CKError,
+                   [.zoneNotFound, .userDeletedZone].contains(cloudError.code) {
+                    // Respect deletion in iCloud storage settings. Re-seeding requires
+                    // the user to turn sync on again, while local history stays available.
+                    let previous = library
+                    library.syncEnabled = false
+                    library.cloud = nil
+                    guard persist() else { library = previous; syncStatus = notice; return }
+                    notice = String(localized: "iCloud 中的对话存储已删除。已关闭同步，本机对话已保留。")
+                } else {
+                    syncStatus = error.localizedDescription
+                    if let delay = (error as? CKError)?.retryAfterSeconds { retryAfter = Date().addingTimeInterval(delay) }
+                }
+            }
+        }
     }
 
     func select(_ id: UUID) { library.selectedID = id; panel = nil; persist() }
@@ -335,12 +426,13 @@ final class PartnerStore {
                 }
             }
         }
-        persist()
+        if persist() { syncNow() }
     }
 
     func decide(_ action: ActionDraft, messageID: UUID, save: Bool) async {
         let chat = current
-        guard let stored = chat.messages.first(where: { $0.id == messageID })?.actions.first(where: { $0.id == action.id }),
+        guard library.importedActions?.contains(action.id) != true,
+              let stored = chat.messages.first(where: { $0.id == messageID })?.actions.first(where: { $0.id == action.id }),
               stored.decision == .pending, confirming.insert(action.id).inserted else { return }
         defer { confirming.remove(action.id) }
         do {
@@ -378,7 +470,7 @@ final class PartnerStore {
 
     func resolveContactCreation(_ action: ActionDraft, messageID: UUID, wasCreated: Bool) {
         let chat = current
-        guard !confirming.contains(action.id),
+        guard library.importedActions?.contains(action.id) != true, !confirming.contains(action.id),
               let stored = chat.messages.first(where: { $0.id == messageID })?.actions.first(where: { $0.id == action.id }),
               stored.kind == .newContact, stored.decision == .contactCreationUnverified else { return }
         recordContactCreation(wasCreated ? .saved : .pending, for: stored.id, messageID: messageID, chatID: chat.id)
@@ -405,6 +497,7 @@ final class PartnerStore {
         ], example: .photo)
         library.conversations.insert(demo, at: 0)
         select(demo.id)
+        syncNow()
     }
 
     var exampleChoices: [PhotoExampleChoice] {

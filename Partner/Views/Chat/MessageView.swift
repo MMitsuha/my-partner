@@ -76,6 +76,16 @@ struct MessageView: View {
 
     @ViewBuilder
     private func decisionControls(for action: ActionDraft) -> some View {
+        if store.library.importedActions?.contains(action.id) == true,
+           action.decision == .pending || action.decision == .contactCreationUnverified {
+            Text("请在创建此卡片的设备上确认。").font(.caption).foregroundStyle(.secondary)
+        } else {
+            localDecisionControls(for: action)
+        }
+    }
+
+    @ViewBuilder
+    private func localDecisionControls(for action: ActionDraft) -> some View {
         switch action.decision {
         case .pending:
             HStack {

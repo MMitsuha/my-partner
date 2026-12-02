@@ -14,6 +14,9 @@ settings:
     CODE_SIGN_IDENTITY: "Apple Development"
     "CODE_SIGN_IDENTITY[sdk=macosx*]": "-"
     "CODE_SIGN_STYLE[sdk=macosx*]": Manual
+    PARTNER_CLOUD_IDENTIFIER: iCloud.app.mypartner.native
+    PARTNER_MAC_CLOUD_CONTAINER: ""
+    PARTNER_MAC_ENTITLEMENTS: Config/Partner-macOS.entitlements
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: 0.1.0
     CURRENT_PROJECT_VERSION: 1
@@ -45,7 +48,10 @@ targets:
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad[sdk=iphone*]": "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         TARGETED_DEVICE_FAMILY: "1,2"
         ENABLE_HARDENED_RUNTIME: YES
-        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Config/Partner-macOS.entitlements
+        PARTNER_CLOUD_CONTAINER: "$(PARTNER_CLOUD_IDENTIFIER)"
+        "PARTNER_CLOUD_CONTAINER[sdk=macosx*]": "$(PARTNER_MAC_CLOUD_CONTAINER)"
+        CODE_SIGN_ENTITLEMENTS: Config/Partner-iOS.entitlements
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": "$(PARTNER_MAC_ENTITLEMENTS)"
   PartnerTests:
     type: bundle.unit-test
     platform: macOS
