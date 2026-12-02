@@ -9,6 +9,7 @@ final class CalendarTool {
         let start: Date
         let end: Date
         let isAllDay: Bool
+        let calendarName: String?
     }
 
     nonisolated static let name = "list_calendar_events"
@@ -44,7 +45,8 @@ final class CalendarTool {
             return store.events(matching: predicate).compactMap { event in
                 guard let eventStart = event.startDate, let eventEnd = event.endDate,
                       eventStart < end, eventEnd > start || eventStart == start else { return nil }
-                return Event(title: event.title ?? "", start: eventStart, end: eventEnd, isAllDay: event.isAllDay)
+                return Event(title: event.title ?? "", start: eventStart, end: eventEnd,
+                             isAllDay: event.isAllDay, calendarName: event.calendar?.title)
             }
         }, authorizeWrite: {
             switch EKEventStore.authorizationStatus(for: .event) {
@@ -99,7 +101,8 @@ final class CalendarTool {
             "truncated": events.count > Self.eventLimit,
             "events": events.prefix(Self.eventLimit).map {
                 ["title": $0.title, "start": formatter.string(from: $0.start),
-                 "end": formatter.string(from: $0.end), "isAllDay": $0.isAllDay] as Item
+                 "end": formatter.string(from: $0.end), "isAllDay": $0.isAllDay,
+                 "calendarName": $0.calendarName as Any? ?? NSNull()] as Item
             }
         ]
         let data = try JSONSerialization.data(withJSONObject: payload)
@@ -116,7 +119,7 @@ final class CalendarTool {
         try Task.checkCancellation()
         guard isWriteEnabled else { throw PartnerError("请先在 Partner 的设置中启用写入日历。") }
         guard authorized else { throw PartnerError("请在系统设置中允许 Partner 写入日历，然后重试。") }
-        try saveEvent(Event(title: draft.title, start: start, end: end, isAllDay: false))
+        try saveEvent(Event(title: draft.title, start: start, end: end, isAllDay: false, calendarName: nil))
     }
 
     nonisolated static func timeRange(_ fields: Item) -> (start: Date, end: Date)? {

@@ -2,6 +2,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @Bindable var calendarTool: CalendarTool
+    @Bindable var locationTool: LocationTool
+    @Bindable var contactsTool: ContactsTool
     #if os(iOS)
     @Environment(\.dismiss) private var dismiss
     #endif
@@ -10,7 +12,7 @@ struct SettingsView: View {
         #if os(macOS)
         form
             .formStyle(.grouped)
-            .frame(width: 460, height: 240)
+            .frame(width: 460, height: 470)
         #else
         NavigationStack {
             form
@@ -42,6 +44,29 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("首次查询时，系统会请求日历权限。查询到的日程标题和时间会发送给当前对话使用的模型提供商。")
                     Text("你确认后，Partner 会将新日程添加到系统默认日历。")
+                }
+            }
+            Section {
+                Toggle(isOn: $locationTool.isEnabled) {
+                    Label("读取位置", systemImage: "location")
+                }
+                .accessibilityIdentifier("locationToolToggle")
+            } footer: {
+                Text("需要当前位置时，Partner 会读取一次定位，并将坐标和精度发送给当前模型提供商。")
+            }
+            Section {
+                Toggle(isOn: $contactsTool.isReadEnabled) {
+                    Label("读取通讯录", systemImage: "person.crop.rectangle")
+                }
+                .accessibilityIdentifier("contactsReadToolToggle")
+                Toggle(isOn: $contactsTool.isWriteEnabled) {
+                    Label("写入通讯录", systemImage: "person.crop.circle.badge.plus")
+                }
+                .accessibilityIdentifier("contactsWriteToolToggle")
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("按姓名查找联系人时，匹配的姓名、电话和邮箱会发送给当前模型提供商。")
+                    Text("你确认后，Partner 才会新建或修改联系人。修改前需要先查找联系人。")
                 }
             }
         }

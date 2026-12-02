@@ -155,6 +155,25 @@ struct MessageView: View {
                             Text(date, format: Self.actionDateFormat).font(.subheadline)
                         }
                     }
+                    if let contact = action.contact {
+                        VStack(alignment: .leading, spacing: 4) {
+                            if action.kind == .updateContact {
+                                if let givenName = contact.givenName {
+                                    LabeledContent("修改名字") { Text(verbatim: givenName) }
+                                }
+                                if let familyName = contact.familyName {
+                                    LabeledContent("修改姓氏") { Text(verbatim: familyName) }
+                                }
+                            }
+                            if let phone = contact.phone {
+                                LabeledContent("添加电话") { Text(verbatim: phone) }
+                            }
+                            if let email = contact.email {
+                                LabeledContent("添加邮箱") { Text(verbatim: email) }
+                            }
+                        }
+                        .font(.subheadline)
+                    }
                     if action.decision == .pending {
                         HStack {
                             Button(action.kind.confirmTitle) {
@@ -182,6 +201,8 @@ private extension Proposal {
         case .memory: "记住的事"
         case .reminder: "提醒事项"
         case .calendarEvent: "日历日程"
+        case .newContact: "新建联系人"
+        case .updateContact: "修改联系人"
         }
     }
 
@@ -190,6 +211,7 @@ private extension Proposal {
         case .memory: "bookmark"
         case .reminder: "bell"
         case .calendarEvent: "calendar"
+        case .newContact, .updateContact: "person.crop.rectangle"
         }
     }
 
@@ -198,6 +220,8 @@ private extension Proposal {
         case .memory: "记住"
         case .reminder: "添加到提醒事项"
         case .calendarEvent: "添加到日历"
+        case .newContact: "添加到通讯录"
+        case .updateContact: "保存联系人"
         }
     }
 }

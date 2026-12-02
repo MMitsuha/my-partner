@@ -9,7 +9,12 @@ final class CalendarToolTests: XCTestCase {
                 queried = true
                 XCTAssertEqual($0, ISO8601DateFormatter().date(from: "2026-12-02T00:00:00+08:00"))
                 XCTAssertEqual($1, ISO8601DateFormatter().date(from: "2026-12-03T00:00:00+08:00"))
-                return [.init(title: "Fixture appointment", start: $0, end: $0.addingTimeInterval(3600), isAllDay: false)]
+                return [
+                    .init(title: "Fixture appointment", start: $0, end: $0.addingTimeInterval(3600),
+                          isAllDay: false, calendarName: "工作"),
+                    .init(title: "Fixture appointment", start: $0.addingTimeInterval(3600),
+                          end: $0.addingTimeInterval(7200), isAllDay: false, calendarName: "个人")
+                ]
             }
             XCTAssertFalse(tool.isEnabled)
             tool.isEnabled = true
@@ -210,6 +215,7 @@ private final class CalendarEndpoint: URLProtocol {
                     let result = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? Item)
                     let events = try XCTUnwrap(result["events"] as? [Item])
                     XCTAssertEqual(events.first?["title"] as? String, "Fixture appointment")
+                    XCTAssertEqual(events.compactMap { $0["calendarName"] as? String }, ["工作", "个人"])
                     XCTAssertEqual(events.first?["isAllDay"] as? Bool, false)
                     XCTAssertEqual(result["truncated"] as? Bool, false)
                 } else if prompt == "write-enabled" {

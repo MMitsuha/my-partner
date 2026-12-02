@@ -9,6 +9,8 @@ struct PartnerError: LocalizedError {
 enum Proposal: String, Codable {
     case memory, reminder
     case calendarEvent = "calendar_event"
+    case newContact = "new_contact"
+    case updateContact = "update_contact"
 }
 enum Decision: String, Codable { case pending, saved, dismissed }
 
@@ -18,6 +20,7 @@ struct ActionDraft: Identifiable, Codable {
     var title: String
     var date: Date?
     var endDate: Date?
+    var contact: ContactChanges?
     var decision: Decision = .pending
 }
 

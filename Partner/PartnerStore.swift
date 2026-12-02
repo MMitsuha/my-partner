@@ -15,6 +15,8 @@ final class PartnerStore {
     private(set) var library: Library
     private(set) var providers = ProviderCatalog()
     let calendarTool: CalendarTool
+    let locationTool: LocationTool
+    let contactsTool: ContactsTool
     @ObservationIgnored private let credentials: CredentialStore
     var panel: Panel?
     var notice: String?
@@ -32,7 +34,7 @@ final class PartnerStore {
     private(set) var libraryLoadError: Error?
 
     init(file: URL? = nil, agent: ResponsesAgent = ResponsesAgent(), credentials: CredentialStore = CredentialStore(),
-         calendarTool: CalendarTool? = nil) {
+         calendarTool: CalendarTool? = nil, contactsTool: ContactsTool? = nil) {
         self.agent = agent
         let appFolder = URL.applicationSupportDirectory.appending(path: "Partner")
         var defaults = UserDefaults.standard
@@ -50,6 +52,8 @@ final class PartnerStore {
         self.credentials = credentials
         #endif
         self.calendarTool = calendarTool ?? CalendarTool(defaults: defaults)
+        locationTool = LocationTool(defaults: defaults)
+        self.contactsTool = contactsTool ?? ContactsTool(defaults: defaults)
         let chat = Conversation()
         library = Library(conversations: [chat], selectedID: chat.id)
         loadLibrary()
@@ -287,7 +291,8 @@ final class PartnerStore {
             }
             do {
                 var message = try await agent.reply(to: history, memories: memories, using: connection,
-                                                    files: attachmentFiles, calendarTool: calendarTool) { writer.yield($0) }
+                                                    files: attachmentFiles, calendarTool: calendarTool,
+                                                    locationTool: locationTool, contactsTool: contactsTool) { writer.yield($0) }
                 try Task.checkCancellation()
                 message.id = pending.id
                 changeChat(chat.id) { $0.messages.append(message) }
@@ -339,6 +344,7 @@ final class PartnerStore {
                 case .memory: library.memories.append(Memory(id: stored.id, text: stored.title))
                 case .reminder: try await saveReminder(stored)
                 case .calendarEvent: try await calendarTool.save(stored)
+                case .newContact, .updateContact: try await contactsTool.save(stored)
                 }
             }
             changeChat(chat.id) {

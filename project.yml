@@ -36,12 +36,16 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.lifestyle
         INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: Partner 会在你查询时读取日程并将结果发送给当前模型提供商，也会在你确认后添加新日程。
         INFOPLIST_KEY_NSCalendarsWriteOnlyAccessUsageDescription: Partner 会在你确认后将新日程添加到系统默认日历。
+        INFOPLIST_KEY_NSContactsUsageDescription: Partner 会按姓名查找联系人并将匹配结果发送给当前模型提供商，也会在你确认后新建或修改联系人。
+        INFOPLIST_KEY_NSLocationUsageDescription: Partner 会在你的请求需要当前位置时获取一次定位，并将结果发送给当前模型提供商。
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Partner 会在你的请求需要当前位置时获取一次定位，并将结果发送给当前模型提供商。
         INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: Partner 会在你确认后将这条提醒添加到系统提醒事项。
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad[sdk=iphone*]": "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         TARGETED_DEVICE_FAMILY: "1,2"
         ENABLE_HARDENED_RUNTIME: YES
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Config/Partner-macOS.entitlements
   PartnerTests:
     type: bundle.unit-test
     platform: macOS

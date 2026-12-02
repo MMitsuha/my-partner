@@ -29,7 +29,7 @@ struct PartnerApp: App {
         #endif
         #if os(macOS)
         Settings {
-            SettingsView(calendarTool: store.calendarTool)
+            SettingsView(calendarTool: store.calendarTool, locationTool: store.locationTool, contactsTool: store.contactsTool)
         }
         #endif
     }
@@ -90,7 +90,8 @@ struct RootView: View {
                 case .memory: MemoryPanel(store: store)
                 case .connection: ProviderPanel(store: store)
                 #if os(iOS)
-                case .settings: SettingsView(calendarTool: store.calendarTool)
+                case .settings:
+                    SettingsView(calendarTool: store.calendarTool, locationTool: store.locationTool, contactsTool: store.contactsTool)
                 #endif
                 }
             }

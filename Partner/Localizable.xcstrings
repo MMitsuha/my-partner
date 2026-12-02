@@ -1652,6 +1652,286 @@
           }
         }
       }
+    },
+    "读取位置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read Location"
+          }
+        }
+      }
+    },
+    "读取通讯录" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read Contacts"
+          }
+        }
+      }
+    },
+    "写入通讯录" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write Contacts"
+          }
+        }
+      }
+    },
+    "需要当前位置时，Partner 会读取一次定位，并将坐标和精度发送给当前模型提供商。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When your request needs your current location, Partner gets a single location fix and sends the coordinates and accuracy to the current model provider."
+          }
+        }
+      }
+    },
+    "按姓名查找联系人时，匹配的姓名、电话和邮箱会发送给当前模型提供商。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you look up a contact by name, matching names, phone numbers, and email addresses are sent to the current model provider."
+          }
+        }
+      }
+    },
+    "你确认后，Partner 才会新建或修改联系人。修改前需要先查找联系人。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partner creates or updates contacts after you confirm. Updating a contact requires a contact lookup."
+          }
+        }
+      }
+    },
+    "请先在 Partner 的设置中启用读取位置。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Read Location in Partner settings first."
+          }
+        }
+      }
+    },
+    "定位超时，请重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location lookup timed out. Please try again."
+          }
+        }
+      }
+    },
+    "请在系统设置中允许 Partner 在使用期间访问位置，然后重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Partner to access your location while in use in system settings, then try again."
+          }
+        }
+      }
+    },
+    "暂时无法获取当前位置，请重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your current location is temporarily unavailable. Please try again."
+          }
+        }
+      }
+    },
+    "请先在 Partner 的设置中启用读取通讯录。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Read Contacts in Partner settings first."
+          }
+        }
+      }
+    },
+    "请先在 Partner 的设置中启用写入通讯录。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Write Contacts in Partner settings first."
+          }
+        }
+      }
+    },
+    "请提供要查找的联系人姓名。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the name of the contact you want to find."
+          }
+        }
+      }
+    },
+    "请在系统设置中允许 Partner 访问通讯录，然后重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Partner to access your contacts in system settings, then try again."
+          }
+        }
+      }
+    },
+    "请先搜索并选定要修改的联系人。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for and select the contact you want to update first."
+          }
+        }
+      }
+    },
+    "请提供有效的电话号码。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid phone number."
+          }
+        }
+      }
+    },
+    "请提供有效的电子邮件地址。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid email address."
+          }
+        }
+      }
+    },
+    "请提供要修改的联系人信息。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provide the contact details you want to update."
+          }
+        }
+      }
+    },
+    "请提供新联系人的姓名。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a name for the new contact."
+          }
+        }
+      }
+    },
+    "联系人信息无效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The contact details are invalid."
+          }
+        }
+      }
+    },
+    "修改名字" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Given Name"
+          }
+        }
+      }
+    },
+    "修改姓氏" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Family Name"
+          }
+        }
+      }
+    },
+    "添加电话" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Phone"
+          }
+        }
+      }
+    },
+    "添加邮箱" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Email"
+          }
+        }
+      }
+    },
+    "新建联系人" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Contact"
+          }
+        }
+      }
+    },
+    "修改联系人" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Contact"
+          }
+        }
+      }
+    },
+    "添加到通讯录" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Contacts"
+          }
+        }
+      }
+    },
+    "保存联系人" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Contact"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
