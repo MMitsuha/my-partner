@@ -493,6 +493,36 @@
         }
       }
     },
+    "已创建" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created"
+          }
+        }
+      }
+    },
+    "这些同名联系人无法通过现有的电话或邮箱区分。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These contacts have the same name and can’t be distinguished by their existing phone numbers or email addresses."
+          }
+        }
+      }
+    },
+    "现有联系方式" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Existing contact detail"
+          }
+        }
+      }
+    },
     "已保存" : {
       "localizations" : {
         "en" : {
@@ -869,6 +899,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The model list is in an unrecognized format."
+          }
+        }
+      }
+    },
+    "未创建" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Created"
+          }
+        }
+      }
+    },
+    "正在添加联系人…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding contact…"
           }
         }
       }
@@ -1779,6 +1829,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter the name of the contact you want to find."
+          }
+        }
+      }
+    },
+    "请打开通讯录，核对这位联系人是否已创建。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Contacts and check whether this contact was created."
           }
         }
       }

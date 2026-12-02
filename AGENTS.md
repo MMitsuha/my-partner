@@ -13,13 +13,14 @@
 
 | 改动 | 入口与约定 |
 | --- | --- |
-| 聊天界面和 Markdown | `ConversationView.swift` 和 `ReplyMarkdown.swift`。流式内容和历史消息共用渲染器，持久化保留原始文本。 |
-| 会话、记忆与提醒 | `Conversation.swift` 定义存储格式，`PartnerStore.swift` 管理状态、持久化和 EventKit 操作。读取旧数据时保留兼容性。 |
-| 提供商和凭据 | `Connection.swift` 管理端点、协议和钥匙串迁移，`ProviderEditor.swift` 与 `ProviderModelField.swift` 管理编辑和模型发现。 |
-| 请求与工具 | `ResponsesAgent.swift` 驱动请求循环，`AnthropicMessages.swift` 组装 Anthropic 内容块，`ProviderTurn.swift` 统一工具调用结果。每轮使用发送时选定的连接。 |
+| 聊天界面和 Markdown | `Partner/Views/Chat/` 下的 `ConversationView.swift` 管理输入和消息列表，`MessageView.swift` 显示单条消息和确认卡。流式内容和历史消息共用 Markdown 渲染器，持久化保留原始文本。 |
+| 会话与附件 | `Partner/Conversations/` 下的 `Conversation.swift` 定义存储格式，`PartnerStore.swift` 管理状态、持久化和卡片确认，`AttachmentFiles.swift` 管理附件文件。读取旧数据时保留兼容性。 |
+| 提供商和凭据 | `Partner/Agent/Connection.swift` 管理端点、协议和钥匙串迁移。`Partner/Views/Providers/` 包含提供商编辑和模型选择界面。 |
+| 模型请求 | `Partner/Agent/` 下的 `ResponsesAgent.swift` 驱动工具循环，`ResponsesAgent+Transport.swift` 处理 HTTP 和流式响应，`AnthropicMessages.swift` 与 `ProviderTurn.swift` 处理协议差异。每轮使用发送时选定的连接。 |
+| 系统工具 | `Partner/Tools/` 存放提醒、日历、定位和通讯录的系统接口。工具开关在 `Partner/Views/SettingsView.swift`，权限说明和本地化文案在 `Partner/Resources/`。 |
 | 后台标题 | 标题任务按会话 ID 回写。切换会话或收到更新回复时，旧请求的结果不能覆盖新标题。 |
 
-记忆和提醒的工具调用先生成待确认卡片，由用户确认后写入。测试提供商行为时使用模拟端点和测试用密钥。
+记忆、提醒、新增日程和写入联系人的工具调用先生成待确认卡片，由用户确认后写入。测试提供商行为时使用模拟端点和测试用密钥，联系人测试使用虚构数据。
 
 ## 运行测试
 

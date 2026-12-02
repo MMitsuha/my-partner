@@ -117,6 +117,29 @@ final class DeviceToolTests: XCTestCase {
         return defaults
     }
 
+    @MainActor func testLaterNamesakesRevalidateEarlierContactDrafts() async throws {
+        for duplicatePhone in [false, true] {
+            let contacts = ContactsTool(defaults: try makeDefaults(), authorize: { true }, find: { name in
+                let first = name == "Taylor"
+                return [.init(id: first ? "first" : "second", name: "Taylor Example",
+                              phones: [first || duplicatePhone ? "555-0100" : "555-0101"], emails: [])]
+            }, write: { _ in XCTFail("Drafts must wait for confirmation") })
+            contacts.isReadEnabled = true
+            contacts.isWriteEnabled = true
+            let message = try await reply("late-namesake", api: .responses, contacts: contacts)
+            XCTAssertTrue(message.text.contains("Done"))
+            XCTAssertTrue(message.actions.contains { $0.kind == .memory })
+            let updates = message.actions.filter { $0.kind == .updateContact }
+            if duplicatePhone {
+                XCTAssertTrue(updates.isEmpty)
+                XCTAssertTrue(message.text.contains("Taylor Example"))
+                XCTAssertTrue(message.text.contains(String(localized: "这些同名联系人无法通过现有的电话或邮箱区分。")))
+            } else {
+                XCTAssertEqual(updates.map(\.targetContactDetail), ["555-0100"])
+            }
+        }
+    }
+
     @MainActor private func reply(_ prompt: String, api: ProviderAPI, location: LocationTool? = nil,
                                   contacts: ContactsTool? = nil) async throws -> Message {
         let config = URLSessionConfiguration.ephemeral
@@ -144,10 +167,22 @@ private final class DeviceToolEndpoint: URLProtocol {
             let body = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? Item)
             let input = try XCTUnwrap(body[anthropic ? "messages" : "input"] as? [Item])
             let prompt = try XCTUnwrap(input.first?["content"] as? String)
-            let tools = try XCTUnwrap(body["tools"] as? [Item]).compactMap { $0["name"] as? String }
+            let definitions = try XCTUnwrap(body["tools"] as? [Item])
+            let tools = definitions.compactMap { $0["name"] as? String }
+            let updating = prompt == "update" || prompt == "late-namesake"
             XCTAssertEqual(tools.contains("get_current_location"), prompt == "location")
-            XCTAssertEqual(tools.contains("search_contacts"), ["search", "update", "unknown"].contains(prompt))
-            XCTAssertEqual(tools.contains("propose_contact"), ["create", "update", "unknown"].contains(prompt))
+            XCTAssertEqual(tools.contains("search_contacts"), updating || ["search", "unknown"].contains(prompt))
+            XCTAssertEqual(tools.contains("propose_contact"), updating || ["create", "unknown"].contains(prompt))
+            if prompt == "create" && input.count == 1 {
+                let definition = try XCTUnwrap(definitions.first { $0["name"] as? String == "propose_contact" })
+                let schema = try XCTUnwrap(definition[anthropic ? "input_schema" : "parameters"] as? Item)
+                XCTAssertEqual(schema["required"] as? [String], [])
+                if anthropic {
+                    XCTAssertNil(definition["strict"])
+                } else {
+                    XCTAssertEqual(definition["strict"] as? Bool, false)
+                }
+            }
 
             let response: Item
             if input.count > 1 {
@@ -160,7 +195,13 @@ private final class DeviceToolEndpoint: URLProtocol {
                     XCTAssertEqual(location["latitude"] as? Double, 31.23)
                     XCTAssertEqual(location["longitude"] as? Double, 121.47)
                     XCTAssertEqual(location["horizontalAccuracy"] as? Double, 250)
-                } else if prompt == "search" || (prompt == "update" && input.count == 3) {
+                } else if prompt == "late-namesake" && input.count == 5 {
+                    try send(toolCall("search_contacts", with: ["name": "Example"], id: "second-search", anthropic: anthropic), to: url)
+                    return
+                } else if prompt == "late-namesake" && input.count == 7 {
+                    try send(toolCall("propose_memory", with: ["title": "Use short replies"], id: "memory", anthropic: anthropic), to: url)
+                    return
+                } else if prompt == "search" || (updating && input.count == 3) {
                     let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(output.utf8)) as? Item)
                     let matches = try XCTUnwrap(payload["contacts"] as? [Item])
                     let contact = try XCTUnwrap(matches.first)
@@ -169,7 +210,7 @@ private final class DeviceToolEndpoint: URLProtocol {
                         XCTAssertEqual(contact["phones"] as? [String], ["555-0100"])
                     }
                     XCTAssertFalse(output.contains("fixture-system-id"))
-                    if prompt == "update" {
+                    if updating {
                         let id = try XCTUnwrap(contact["id"] as? String)
                         try send(toolCall("propose_contact", with: ["contact_id": id, "email": "taylor@example.com"],
                                           id: "update", anthropic: anthropic), to: url)
@@ -183,7 +224,7 @@ private final class DeviceToolEndpoint: URLProtocol {
                     : ["output": [["type": "message", "content": [["type": "output_text", "text": "Done"]]]]]
             } else {
                 switch prompt {
-                case "search", "update":
+                case "search", "update", "late-namesake":
                     response = try toolCall("search_contacts", with: ["name": " Taylor "], anthropic: anthropic)
                 case "create":
                     response = try toolCall("propose_contact", with: [

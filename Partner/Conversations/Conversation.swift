@@ -12,7 +12,7 @@ enum Proposal: String, Codable {
     case newContact = "new_contact"
     case updateContact = "update_contact"
 }
-enum Decision: String, Codable { case pending, saved, dismissed }
+enum Decision: String, Codable { case pending, saved, dismissed, contactCreationUnverified }
 
 struct ActionDraft: Identifiable, Codable {
     var id = UUID()
@@ -21,6 +21,7 @@ struct ActionDraft: Identifiable, Codable {
     var date: Date?
     var endDate: Date?
     var contact: ContactChanges?
+    var targetContactDetail: String?
     var decision: Decision = .pending
 }
 

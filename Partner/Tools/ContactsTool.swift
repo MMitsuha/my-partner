@@ -8,6 +8,25 @@ struct ContactChanges: Codable, Equatable, Sendable {
     let familyName: String?
     let phone: String?
     let email: String?
+
+    func apply(to contact: CNMutableContact) {
+        if let name = givenName { contact.givenName = name }
+        if let name = familyName { contact.familyName = name }
+        if let phone {
+            let dialString = Self.dialString(phone)
+            if !contact.phoneNumbers.contains(where: { Self.dialString($0.value.stringValue) == dialString }) {
+                contact.phoneNumbers.append(CNLabeledValue(label: CNLabelOther, value: CNPhoneNumber(stringValue: phone)))
+            }
+        }
+        if let email, !contact.emailAddresses.contains(where: { ($0.value as String).caseInsensitiveCompare(email) == .orderedSame }) {
+            contact.emailAddresses.append(CNLabeledValue(label: CNLabelOther, value: email as NSString))
+        }
+    }
+
+    // Ignore display separators while preserving dialing prefixes, pauses and extensions.
+    fileprivate static func dialString(_ phone: String) -> String {
+        phone.filter { !$0.isWhitespace && !"().-".contains($0) }
+    }
 }
 
 @MainActor @Observable
@@ -17,6 +36,29 @@ final class ContactsTool {
         let name: String
         let phones: [String]
         let emails: [String]
+
+        private var contactDetails: [(display: String, key: String)] {
+            let numbers = phones.map { (display: $0, key: ContactChanges.dialString($0)) }
+            let addresses = emails.map { (display: $0, key: $0.lowercased()) }
+            return (numbers + addresses).filter { !$0.key.isEmpty }
+        }
+
+        func confirmationDetail(among matches: [String: Match]) throws -> String? {
+            let namesakes = matches.values.filter { $0.id != id && $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }
+            guard !namesakes.isEmpty else { return nil }
+
+            let otherDetails = namesakes.map { Set($0.contactDetails.map(\.key)) }
+            let shared = otherDetails.reduce(into: Set<String>()) { $0.formUnion($1) }
+            let details = contactDetails
+            if let unique = details.first(where: { !shared.contains($0.key) }) {
+                return unique.display
+            }
+            // All individual details are shared. Show the full combination if it identifies this record.
+            guard !otherDetails.contains(Set(details.map(\.key))) else {
+                throw PartnerError("这些同名联系人无法通过现有的电话或邮箱区分。")
+            }
+            return details.isEmpty ? "—" : details.map(\.display).joined(separator: "\n")
+        }
     }
 
     nonisolated static let name = "search_contacts"
@@ -107,10 +149,15 @@ final class ContactsTool {
             guard [givenName, familyName, phone, email].contains(where: { $0 != nil }) else {
                 throw PartnerError("请提供要修改的联系人信息。")
             }
-            return ActionDraft(kind: .updateContact, title: target.name, contact: changes)
+            return try ActionDraft(kind: .updateContact, title: target.name, contact: changes,
+                                   targetContactDetail: target.confirmationDetail(among: matches))
         }
         guard givenName != nil || familyName != nil else { throw PartnerError("请提供新联系人的姓名。") }
-        let title = [givenName, familyName].compactMap { $0 }.joined(separator: " ")
+        let preview = CNMutableContact()
+        changes.apply(to: preview)
+        guard let title = CNContactFormatter.string(from: preview, style: .fullName) else {
+            throw PartnerError("请提供新联系人的姓名。")
+        }
         return ActionDraft(kind: .newContact, title: title, contact: changes)
     }
 
@@ -188,14 +235,7 @@ private actor ContactsDatabase {
             contact = CNMutableContact()
         }
 
-        if let name = changes.givenName { contact.givenName = name }
-        if let name = changes.familyName { contact.familyName = name }
-        if let phone = changes.phone, !contact.phoneNumbers.contains(where: { $0.value.stringValue == phone }) {
-            contact.phoneNumbers.append(CNLabeledValue(label: CNLabelOther, value: CNPhoneNumber(stringValue: phone)))
-        }
-        if let email = changes.email, !contact.emailAddresses.contains(where: { ($0.value as String).caseInsensitiveCompare(email) == .orderedSame }) {
-            contact.emailAddresses.append(CNLabeledValue(label: CNLabelOther, value: email as NSString))
-        }
+        changes.apply(to: contact)
 
         if changes.targetID != nil {
             request.update(contact)

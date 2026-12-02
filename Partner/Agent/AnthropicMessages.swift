@@ -8,6 +8,7 @@ enum AnthropicMessages {
             body["tools"] = tools.map { tool -> Item in
                 var schema = tool
                 schema.removeValue(forKey: "type")
+                schema.removeValue(forKey: "strict")
                 schema["input_schema"] = schema.removeValue(forKey: "parameters")
                 return schema
             }

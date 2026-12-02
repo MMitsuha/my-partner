@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import EventKit
 
 enum Panel: String, Identifiable {
     case topics, memory, connection
@@ -27,7 +26,7 @@ final class PartnerStore {
     @ObservationIgnored private var titleTasks: [UUID: Task<Void, Never>] = [:]
     @ObservationIgnored private let agent: ResponsesAgent
     @ObservationIgnored private let file: URL
-    @ObservationIgnored private let reminders = EKEventStore()
+    private let reminderTool = ReminderTool()
     @ObservationIgnored private let saveQueue = DispatchQueue(label: "Partner.library.save")
     @ObservationIgnored private var draftSave: Task<Void, Never>?
     @ObservationIgnored private var hasUnsavedDraft = false
@@ -100,13 +99,24 @@ final class PartnerStore {
     }
     private(set) var importingAttachments = Set<UUID>()
 
-    var current: Conversation {
-        library.conversations.first { $0.id == library.selectedID } ?? library.conversations[0]
+    private var currentIndex: Int {
+        library.conversations.firstIndex { $0.id == library.selectedID } ?? 0
     }
+    var current: Conversation { library.conversations[currentIndex] }
     private func changeChat(_ id: UUID, _ edit: (inout Conversation) -> Void) {
         guard let i = library.conversations.firstIndex(where: { $0.id == id }) else { return }
         edit(&library.conversations[i])
         persist()
+    }
+
+    private func saveChat(_ updated: Conversation, at index: Int) -> Bool {
+        let original = library.conversations[index]
+        library.conversations[index] = updated
+        guard persist() else {
+            library.conversations[index] = original
+            return false
+        }
+        return true
     }
 
     @discardableResult private func persist() -> Bool {
@@ -186,8 +196,7 @@ final class PartnerStore {
 
     func removeAttachment(_ attachment: ChatAttachment, from chatID: UUID, messageID: UUID? = nil) {
         guard let index = library.conversations.firstIndex(where: { $0.id == chatID }) else { return }
-        let original = library.conversations[index]
-        var updated = original
+        var updated = library.conversations[index]
         if let messageID {
             guard runningID != chatID,
                   let position = updated.messages.firstIndex(where: { $0.id == messageID && $0.role == "user" }),
@@ -204,11 +213,7 @@ final class PartnerStore {
             guard updated.draftAttachments?.contains(where: { $0.id == attachment.id }) == true else { return }
             updated.draftAttachments?.removeAll { $0.id == attachment.id }
         }
-        library.conversations[index] = updated
-        guard persist() else {
-            library.conversations[index] = original
-            return
-        }
+        guard saveChat(updated, at: index) else { return }
         deleteAttachmentFile(attachment)
     }
 
@@ -241,7 +246,8 @@ final class PartnerStore {
 
     func send(retry: Bool = false) {
         guard runningID == nil else { return }
-        let chat = current
+        let index = currentIndex
+        var chat = library.conversations[index]
         let text = chat.draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard retry ? chat.messages.last?.role == "user" : (chat.canSendDraft && !importingAttachments.contains(chat.id)) else { return }
         guard let connection = providers.active?.connection else { panel = .connection; return }
@@ -254,17 +260,16 @@ final class PartnerStore {
             return
         }
         if !retry {
-            changeChat(chat.id) {
-                if $0.messages.isEmpty {
-                    let title = text.isEmpty ? ($0.draftAttachments?.first?.name ?? $0.title) : text
-                    $0.title = String(title.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(22))
-                }
-                $0.messages.append(Message(role: "user", text: text, attachments: $0.draftAttachments))
-                $0.draftAttachments = nil
-                $0.draft = ""
+            if chat.messages.isEmpty {
+                let title = text.isEmpty ? (chat.draftAttachments?.first?.name ?? chat.title) : text
+                chat.title = String(title.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(22))
             }
+            chat.messages.append(Message(role: "user", text: text, attachments: chat.draftAttachments))
+            chat.draftAttachments = nil
+            chat.draft = ""
+            guard saveChat(chat, at: index) else { return }
         }
-        let history = current.messages
+        let history = chat.messages
         let memories = library.memories
         let pending = Message(role: "assistant", text: "")
         runningID = chat.id
@@ -342,9 +347,12 @@ final class PartnerStore {
             if save {
                 switch stored.kind {
                 case .memory: library.memories.append(Memory(id: stored.id, text: stored.title))
-                case .reminder: try await saveReminder(stored)
+                case .reminder: try await reminderTool.save(stored)
                 case .calendarEvent: try await calendarTool.save(stored)
-                case .newContact, .updateContact: try await contactsTool.save(stored)
+                case .newContact:
+                    await createContact(stored, messageID: messageID, chatID: chat.id)
+                    return
+                case .updateContact: try await contactsTool.save(stored)
                 }
             }
             changeChat(chat.id) {
@@ -355,26 +363,35 @@ final class PartnerStore {
         } catch { notice = error.localizedDescription }
     }
 
-    private func saveReminder(_ draft: ActionDraft) async throws {
-        guard let date = draft.date else { throw PartnerError("提醒缺少时间。") }
-        guard try await reminders.requestFullAccessToReminders() else {
-            throw PartnerError("请在系统设置中允许 Partner 访问提醒事项，然后再点添加。")
-        }
-        guard let calendar = reminders.defaultCalendarForNewReminders() else { throw PartnerError("请先在系统提醒事项中创建一个列表。") }
-        let marker = URL(string: "partner://reminder/" + draft.id.uuidString)
-        let existing: [EKReminder] = await withCheckedContinuation { continuation in
-            reminders.fetchReminders(matching: reminders.predicateForReminders(in: [calendar])) {
-                continuation.resume(returning: $0 ?? [])
+    private func createContact(_ draft: ActionDraft, messageID: UUID, chatID: UUID) async {
+        // A crash between the Contacts write and the library write leaves the result unknown.
+        guard recordContactCreation(.contactCreationUnverified, for: draft.id, messageID: messageID, chatID: chatID) else { return }
+        do {
+            try await contactsTool.save(draft)
+            recordContactCreation(.saved, for: draft.id, messageID: messageID, chatID: chatID)
+        } catch {
+            if recordContactCreation(.pending, for: draft.id, messageID: messageID, chatID: chatID) {
+                notice = error.localizedDescription
             }
         }
-        if existing.contains(where: { $0.url == marker }) { return }
-        let item = EKReminder(eventStore: reminders)
-        item.calendar = calendar
-        item.title = draft.title
-        item.url = marker
-        item.dueDateComponents = Calendar.current.dateComponents([.calendar,.timeZone,.year,.month,.day,.hour,.minute], from: date)
-        item.addAlarm(EKAlarm(absoluteDate: date))
-        try reminders.save(item, commit: true)
+    }
+
+    func resolveContactCreation(_ action: ActionDraft, messageID: UUID, wasCreated: Bool) {
+        let chat = current
+        guard !confirming.contains(action.id),
+              let stored = chat.messages.first(where: { $0.id == messageID })?.actions.first(where: { $0.id == action.id }),
+              stored.kind == .newContact, stored.decision == .contactCreationUnverified else { return }
+        recordContactCreation(wasCreated ? .saved : .pending, for: stored.id, messageID: messageID, chatID: chat.id)
+    }
+
+    @discardableResult
+    private func recordContactCreation(_ decision: Decision, for actionID: UUID, messageID: UUID, chatID: UUID) -> Bool {
+        guard let index = library.conversations.firstIndex(where: { $0.id == chatID }) else { return false }
+        var chat = library.conversations[index]
+        guard let message = chat.messages.firstIndex(where: { $0.id == messageID }),
+              let action = chat.messages[message].actions.firstIndex(where: { $0.id == actionID }) else { return false }
+        chat.messages[message].actions[action].decision = decision
+        return saveChat(chat, at: index)
     }
 
     func openExample() {
