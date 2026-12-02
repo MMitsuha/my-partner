@@ -29,6 +29,7 @@ struct Message: Identifiable, Codable {
     var photoExampleStep: PhotoExampleStep?
 
     var attachments: [ChatAttachment]?
+    var reasoning: String?
 
     var context: String {
         let receipts = actions.map { action in

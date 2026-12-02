@@ -6,6 +6,7 @@ struct ConversationView: View {
     @Environment(\.colorScheme) private var scheme
     private var paper: Paper { Paper(dark: scheme == .dark) }
     private var chat: Conversation { store.current }
+    private var pending: Message? { store.runningID == chat.id ? store.partial : nil }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -28,18 +29,11 @@ struct ConversationView: View {
                     VStack(alignment: .leading, spacing: 26) {
                         if chat.messages.isEmpty {
                             welcome
-                        } else {
-                            ForEach(chat.messages) { message in
-                                MessageView(message: message, chatID: chat.id, store: store)
-                            }
                         }
-                        if store.runningID == chat.id {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Signature(size: 18)
-                                if store.partial.isEmpty { ProgressView().controlSize(.small).accessibilityLabel("正在回复") }
-                                else { ReplyMarkdown(source: store.partial).equatable() }
-                            }
-                        } else if chat.messages.last?.role == "user" {
+                        ForEach(chat.messages + (pending.map { [$0] } ?? [])) { message in
+                            MessageView(message: message, chatID: chat.id, store: store, isStreaming: message.id == pending?.id)
+                        }
+                        if pending == nil && chat.messages.last?.role == "user" {
                             Button("重新请求回复") { store.send(retry: true) }.buttonStyle(.bordered)
                         }
                         if !store.exampleChoices.isEmpty {
@@ -57,7 +51,8 @@ struct ConversationView: View {
                 }
                 .onChange(of: chat.id) { _, _ in scroll.scrollTo("end") }
                 .onChange(of: chat.messages.count) { _, _ in scroll.scrollTo("end") }
-                .onChange(of: store.runningID == chat.id ? store.partial : "") { _, _ in scroll.scrollTo("end") }
+                .onChange(of: pending?.text) { _, _ in scroll.scrollTo("end") }
+                .onChange(of: pending?.reasoning?.isEmpty == false) { _, _ in scroll.scrollTo("end") }
             }
             composer
         }
@@ -120,6 +115,7 @@ struct MessageView: View {
     let message: Message
     let chatID: UUID
     let store: PartnerStore
+    let isStreaming: Bool
     @State private var attachmentToRemove: ChatAttachment?
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
@@ -138,7 +134,9 @@ struct MessageView: View {
                     }
                 } message: { item in Text(verbatim: item.name) }
             }
-            if !message.text.isEmpty {
+            if message.role == "assistant" {
+                AssistantReply(message: message, isStreaming: isStreaming)
+            } else if !message.text.isEmpty {
                 ReplyMarkdown(source: message.text, role: message.role).equatable()
             }
             ForEach(message.actions) { action in

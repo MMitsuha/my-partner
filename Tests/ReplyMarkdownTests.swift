@@ -2,6 +2,23 @@ import XCTest
 @testable import Partner
 
 final class ReplyMarkdownTests: XCTestCase {
+    func testLeadingThinkingMarkupIsSeparateFromTheAnswer() {
+        let partial = ReplyContent(text: "<think>**比较方案**</th", streaming: true)
+        XCTAssertEqual(partial.reasoning, "**比较方案**")
+        XCTAssertEqual(partial.text, "")
+
+        let completed = ReplyContent(text: "\n<think>**比较方案**</think>\n\n  正式回复")
+        XCTAssertEqual(completed.reasoning, "**比较方案**")
+        XCTAssertEqual(completed.text, "  正式回复")
+
+        XCTAssertEqual(ReplyContent(text: "<thi", streaming: true).text, "")
+        let example = "~~~html\n<think>Example</think>\n~~~"
+        XCTAssertEqual(ReplyContent(text: example).text, example)
+        XCTAssertEqual(ReplyContent(text: example).reasoning, "")
+        let indentedCode = "    <think>Example</think>"
+        XCTAssertEqual(ReplyContent(text: indentedCode).text, indentedCode)
+    }
+
     func testUserMarkdownPreservesEscapedStrongAlongsideRealEmphasis() {
         let source = #"Show \*\*literal\*\* and **bold**."#
         let html = ReplyMarkdown.content(for: source, role: "user").renderHTML()

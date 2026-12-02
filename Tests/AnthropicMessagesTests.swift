@@ -32,6 +32,10 @@ private final class AnthropicFixture: URLProtocol {
                 XCTAssertEqual(results.compactMap { $0["tool_use_id"] as? String }, calls.compactMap { $0["id"] as? String })
                 XCTAssertEqual(messages.last?["role"] as? String, "user")
                 XCTAssertTrue(results.allSatisfy { $0["type"] as? String == "tool_result" })
+                if let thinking = calls.first(where: { $0["type"] as? String == "thinking" }) {
+                    XCTAssertEqual(thinking["thinking"] as? String, "先核对工具。")
+                    XCTAssertEqual(thinking["signature"] as? String, "fixture-signature")
+                }
                 let text = calls.first?["name"] as? String == "connection_probe"
                     ? try XCTUnwrap(results.first?["content"] as? String)
                     : "操作待确认"
@@ -39,8 +43,14 @@ private final class AnthropicFixture: URLProtocol {
             } else if let tools = body["tools"] as? [Item] {
                 let probe = tools.first?["name"] as? String == "connection_probe"
                 if !probe { XCTAssertNotNil(body["system"]) }
-                var events: [Item] = []
+                var events: [Item] = probe ? [] : [
+                    ["type": "content_block_start", "index": 0, "content_block": ["type": "thinking", "thinking": ""]],
+                    ["type": "content_block_delta", "index": 0, "delta": ["type": "thinking_delta", "thinking": "先核对工具。"]],
+                    ["type": "content_block_delta", "index": 0, "delta": ["type": "signature_delta", "signature": "fixture-signature"]],
+                    ["type": "content_block_stop", "index": 0]
+                ]
                 for (index, tool) in tools.enumerated() {
+                    let index = probe ? index : index + 1
                     XCTAssertNotNil(tool["input_schema"] as? Item)
                     XCTAssertNil(tool["parameters"])
                     let name = try XCTUnwrap(tool["name"] as? String)
@@ -104,9 +114,12 @@ final class AnthropicMessagesTests: XCTestCase {
         try await agent.testConnection(connection) { check = $0 }
         XCTAssertTrue(check.receivedText && check.receivedStream && check.toolsCompleted)
         let chat = Conversation(messages: [Message(role: "user", text: "旅行计划")])
+        var partials: [ReplyProgress] = []
         let reply = try await agent.reply(to: chat.messages, memories: [], using: connection,
-                                        files: AttachmentFiles(directory: .temporaryDirectory)) { _ in }
+                                        files: AttachmentFiles(directory: .temporaryDirectory)) { partials.append($0) }
+        XCTAssertEqual(partials.first, ReplyProgress(reasoning: "先核对工具。"))
         XCTAssertEqual(reply.text, "操作待确认")
+        XCTAssertEqual(reply.reasoning, "先核对工具。")
         XCTAssertEqual(reply.actions.map(\.kind), [.memory, .reminder])
         let title = try await agent.conversationTitle(for: chat, using: connection)
         XCTAssertEqual(title, "旅行随记")

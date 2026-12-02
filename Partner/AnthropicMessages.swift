@@ -29,8 +29,14 @@ enum AnthropicMessages {
             return ToolCall(id: id, name: name, arguments: String(decoding: data, as: UTF8.self))
         }
         let texts = content.filter { $0["type"] as? String == "text" }.compactMap { $0["text"] as? String }
+        let reasoning = AnthropicMessages.reasoning(in: content)
         return ProviderTurn(history: [["role": "assistant", "content": content]], calls: calls,
-                            text: texts.joined(separator: "\n"), hasOutputText: !texts.isEmpty)
+                            text: texts.joined(separator: "\n"), hasOutputText: !texts.isEmpty, reasoning: reasoning)
+    }
+
+    fileprivate static func reasoning(in blocks: [Item]) -> String {
+        blocks.filter { $0["type"] as? String == "thinking" }.compactMap { $0["thinking"] as? String }
+            .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.joined(separator: "\n\n")
     }
 }
 
@@ -41,6 +47,9 @@ struct AnthropicMessageStream {
     private var openBlocks = Set<Int>()
     private var arguments: [Int: String] = [:]
     private(set) var text = ""
+
+    var progress: ReplyProgress { ReplyProgress(text: text, reasoning: AnthropicMessages.reasoning(in: orderedBlocks)) }
+    private var orderedBlocks: [Item] { blocks.sorted { $0.key < $1.key }.map(\.value) }
 
     mutating func receive(_ event: Item) throws -> ProviderTurn? {
         let index = event["index"] as? Int ?? -1
@@ -80,7 +89,7 @@ struct AnthropicMessageStream {
             if let delta = event["delta"] as? Item { message?["stop_reason"] = delta["stop_reason"] }
         case "message_stop":
             guard var message, openBlocks.isEmpty else { throw PartnerError("流式回复不完整。") }
-            message["content"] = blocks.sorted { $0.key < $1.key }.map(\.value)
+            message["content"] = orderedBlocks
             return try AnthropicMessages.turn(message)
         case "error": throw PartnerError("Anthropic 服务中断了本次回复，请重试。")
         default: break

@@ -119,8 +119,8 @@ struct ResponsesAgent {
         let connection = connection.trimmed
         var check = ConnectionCheck()
         let input: [Item] = [["role": "user", "content": "Reply with just OK."]]
-        let first = try await request(connection, input: input) { text in
-            if !text.isEmpty { check.receivedStream = true }
+        let first = try await request(connection, input: input) { progress in
+            if !progress.text.isEmpty { check.receivedStream = true }
         }
         _ = try first.requireText()
         check.receivedText = true
@@ -164,7 +164,7 @@ struct ResponsesAgent {
 
     func reply(to history: [Message], memories: [Memory], using connection: Connection, files: AttachmentFiles,
                calendarTool: CalendarTool? = nil,
-               onText: @escaping @MainActor (String) -> Void) async throws -> Message {
+               onProgress: @escaping @MainActor (ReplyProgress) -> Void) async throws -> Message {
         var input: [Item] = try history.map { try files.input(for: $0, api: connection.api) }
         if !memories.isEmpty {
             let data = try JSONEncoder().encode(memories.map(\.text))
@@ -177,7 +177,7 @@ struct ResponsesAgent {
         当前时刻 \(Date().ISO8601Format())，用户时区 \(TimeZone.current.identifier)。
         """
         var drafts: [ActionDraft] = []
-        var replyText = ""
+        var reply = ReplyProgress()
         for _ in 0..<6 {
             try Task.checkCancellation()
             let enabledCalendar = await calendarTool?.isEnabled == true ? calendarTool : nil
@@ -185,16 +185,17 @@ struct ResponsesAgent {
             var tools = Self.tools
             if enabledCalendar != nil { tools.append(Self.calendarSchema) }
             if calendarWriteEnabled { tools.append(Self.calendarWriteSchema) }
-            let prefix = replyText.isEmpty ? "" : replyText + "\n\n"
+            let previous = reply
             let turn = try await request(connection, input: input, instructions: instructions, tools: tools) { partial in
-                if !partial.isEmpty { onText(prefix + partial) }
+                if partial != ReplyProgress() { onProgress(previous.appending(partial)) }
             }
-            if !turn.text.isEmpty { replyText = prefix + turn.text }
+            reply = previous.appending(turn.progress)
             if turn.calls.isEmpty {
-                guard !replyText.isEmpty || !drafts.isEmpty else { throw PartnerError("服务返回了空回复。") }
-                return Message(role: "assistant", text: replyText, actions: drafts)
+                guard !reply.text.isEmpty || !drafts.isEmpty else { throw PartnerError("服务返回了空回复。") }
+                return Message(role: "assistant", text: reply.text, actions: drafts,
+                               reasoning: reply.reasoning.isEmpty ? nil : reply.reasoning)
             }
-            if !turn.text.isEmpty { await onText(replyText) }
+            if reply != previous { await onProgress(reply) }
             input += turn.history
             var results: [ToolResult] = []
             for call in turn.calls {
@@ -229,7 +230,7 @@ struct ResponsesAgent {
 
     private func request(_ connection: Connection, input: [Item], instructions: String? = nil,
                          tools: [Item] = [], maxTokens: Int? = nil,
-                         onText: @escaping @MainActor (String) -> Void) async throws -> ProviderTurn {
+                         onProgress: @escaping @MainActor (ReplyProgress) -> Void) async throws -> ProviderTurn {
         let url = try connection.endpoint()
         var body: Item
         switch connection.api {
@@ -259,7 +260,8 @@ struct ResponsesAgent {
             return try connection.api == .anthropic ? AnthropicMessages.turn(item) : ProviderTurn.responses(item)
         }
         var anthropic = AnthropicMessageStream()
-        var partial = ""
+        var partial = ReplyProgress()
+        var reasoning = ResponsesReasoningStream()
         for try await line in bytes.lines where line.hasPrefix("data:") {
             try Task.checkCancellation()
             let payload = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
@@ -267,17 +269,31 @@ struct ResponsesAgent {
             let event = try Self.decode(Data(payload.utf8))
             if connection.api == .anthropic {
                 if let turn = try anthropic.receive(event) { return turn }
-                if let delta = event["delta"] as? Item, delta["type"] as? String == "text_delta" {
-                    await onText(anthropic.text)
+                let progress = anthropic.progress
+                if progress != partial {
+                    partial = progress
+                    await onProgress(partial)
                 }
                 continue
             }
             switch event["type"] as? String {
             case "response.output_text.delta", "response.refusal.delta":
-                partial += event["delta"] as? String ?? ""
-                await onText(partial)
+                partial.text += event["delta"] as? String ?? ""
+                await onProgress(partial)
+            case "response.reasoning_summary_text.delta", "response.reasoning_summary_text.done",
+                 "response.reasoning_text.delta", "response.reasoning_text.done":
+                reasoning.receive(event)
+                let text = reasoning.text
+                if text != partial.reasoning {
+                    partial.reasoning = text
+                    await onProgress(partial)
+                }
             case "response.completed":
-                if let result = event["response"] as? Item { return try ProviderTurn.responses(result) }
+                if let result = event["response"] as? Item {
+                    var turn = try ProviderTurn.responses(result)
+                    if turn.reasoning.isEmpty { turn.reasoning = partial.reasoning }
+                    return turn
+                }
             case "response.failed", "response.incomplete", "error":
                 throw PartnerError("服务未完成回复，请检查模型设置或重试。")
             default: break
@@ -300,6 +316,36 @@ struct ResponsesAgent {
             throw PartnerError("服务拒绝了连接（\(code)），请检查 API Key 和模型权限。")
         case 429: throw PartnerError("服务已限流或余额不足（429）。")
         case let code: throw PartnerError("模型服务返回 \(code)，请检查服务地址。")
+        }
+    }
+}
+
+private struct ResponsesReasoningStream {
+    private struct Parts {
+        var summary: [Int: String] = [:]
+        var content: [Int: String] = [:]
+
+        var text: [String] {
+            let parts = summary.isEmpty ? content : summary
+            return parts.keys.sorted().compactMap { parts[$0] }.filter { !$0.isEmpty }
+        }
+    }
+
+    private var items: [Int: Parts] = [:]
+
+    var text: String {
+        items.keys.sorted().flatMap { items[$0]?.text ?? [] }.joined(separator: "\n\n")
+    }
+
+    mutating func receive(_ event: Item) {
+        let output = event["output_index"] as? Int ?? 0
+        let isSummary = (event["type"] as? String)?.hasPrefix("response.reasoning_summary_text.") == true
+        let index = event[isSummary ? "summary_index" : "content_index"] as? Int ?? 0
+        let keyPath = isSummary ? \Parts.summary : \Parts.content
+        if let delta = event["delta"] as? String {
+            items[output, default: Parts()][keyPath: keyPath][index, default: ""] += delta
+        } else if let text = event["text"] as? String {
+            items[output, default: Parts()][keyPath: keyPath][index] = text
         }
     }
 }

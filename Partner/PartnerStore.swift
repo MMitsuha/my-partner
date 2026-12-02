@@ -19,7 +19,7 @@ final class PartnerStore {
     var panel: Panel?
     var notice: String?
     private(set) var runningID: UUID?
-    private(set) var partial = ""
+    private(set) var partial: Message?
     private(set) var confirming = Set<UUID>()
     @ObservationIgnored private var run: Task<Void, Never>?
     @ObservationIgnored private var titleTasks: [UUID: Task<Void, Never>] = [:]
@@ -262,15 +262,19 @@ final class PartnerStore {
         }
         let history = current.messages
         let memories = library.memories
+        let pending = Message(role: "assistant", text: "")
         runningID = chat.id
-        partial = ""
+        partial = pending
         run = Task {
             // Coalesce cumulative snapshots so a burst of tokens costs one Markdown layout.
-            let (updates, writer) = AsyncStream<String>.makeStream(bufferingPolicy: .bufferingNewest(1))
+            let (updates, writer) = AsyncStream<ReplyProgress>.makeStream(bufferingPolicy: .bufferingNewest(1))
             let display = Task {
-                for await text in updates {
+                for await progress in updates {
                     guard !Task.isCancelled else { return }
-                    partial = text
+                    var message = pending
+                    message.text = progress.text
+                    message.reasoning = progress.reasoning
+                    partial = message
                     try await Task.sleep(for: .milliseconds(65))
                 }
             }
@@ -278,13 +282,14 @@ final class PartnerStore {
                 writer.finish()
                 display.cancel()
                 runningID = nil
-                partial = ""
+                partial = nil
                 run = nil
             }
             do {
-                let message = try await agent.reply(to: history, memories: memories, using: connection,
+                var message = try await agent.reply(to: history, memories: memories, using: connection,
                                                     files: attachmentFiles, calendarTool: calendarTool) { writer.yield($0) }
                 try Task.checkCancellation()
+                message.id = pending.id
                 changeChat(chat.id) { $0.messages.append(message) }
                 updateTitle(for: chat.id, using: connection)
             } catch {

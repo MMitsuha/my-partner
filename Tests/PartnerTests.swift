@@ -35,9 +35,11 @@ private final class FixtureProtocol: URLProtocol {
             if isSecond {
                 XCTAssertEqual(input.last?["call_id"] as? String, "tool-9")
                 XCTAssertTrue(input.contains { $0["type"] as? String == "function_call" })
-                output = [["type": "message", "content": [["type": "output_text", "text": "**点一下**就能记住。"]]]]
+                output = [["type": "reasoning", "summary": [["type": "summary_text", "text": "说明如何确认。"]]],
+                          ["type": "message", "content": [["type": "output_text", "text": "**点一下**就能记住。"]]]]
             } else {
-                output = [["type": "message", "content": [["type": "output_text", "text": "一锅饭可以这样做。"]]],
+                output = [["type": "reasoning", "summary": [["type": "summary_text", "text": "先准备偏好。"]]],
+                          ["type": "message", "content": [["type": "output_text", "text": "一锅饭可以这样做。"]]],
                           ["type": "function_call", "name": "propose_memory", "call_id": "tool-9",
                            "arguments": #"{"title":"喜欢一锅做饭"}"#]]
             }
@@ -47,6 +49,11 @@ private final class FixtureProtocol: URLProtocol {
                                            headerFields: ["Content-Type": "text/event-stream"])!
             client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
             if isSecond {
+                let reasoning = try JSONSerialization.data(withJSONObject: [
+                    "type": "response.reasoning_summary_text.delta", "output_index": 0, "summary_index": 0,
+                    "delta": "说明如何确认。"
+                ] as Item)
+                client?.urlProtocol(self, didLoad: Data("data: ".utf8) + reasoning + Data("\n\n".utf8))
                 for delta in ["**点一下", "**就能记住。"] {
                     let event = try JSONSerialization.data(withJSONObject: ["type": "response.output_text.delta", "delta": delta])
                     client?.urlProtocol(self, didLoad: Data("data: ".utf8) + event + Data("\n\n".utf8))
@@ -232,12 +239,17 @@ final class PartnerTests: XCTestCase {
         config.protocolClasses = [FixtureProtocol.self]
         let session = URLSession(configuration: config)
         defer { session.invalidateAndCancel() }
-        var partials: [String] = []
+        var partials: [ReplyProgress] = []
         let reply = try await ResponsesAgent(session: session).reply(to: [.init(role: "user", text: "记住我喜欢一锅做饭")],
             memories: [], using: Connection(base: "https://fixture.invalid/v1", model: "fixture", key: "fixture"),
             files: AttachmentFiles(directory: .temporaryDirectory)) { partials.append($0) }
-        XCTAssertEqual(partials, ["一锅饭可以这样做。", "一锅饭可以这样做。\n\n**点一下", "一锅饭可以这样做。\n\n**点一下**就能记住。"])
-        XCTAssertEqual(reply.text, partials.last)
+        XCTAssertEqual(partials.map(\.text), ["一锅饭可以这样做。", "一锅饭可以这样做。", "一锅饭可以这样做。\n\n**点一下", "一锅饭可以这样做。\n\n**点一下**就能记住。"])
+        XCTAssertEqual(partials.map(\.reasoning), ["先准备偏好。", "先准备偏好。\n\n说明如何确认。", "先准备偏好。\n\n说明如何确认。", "先准备偏好。\n\n说明如何确认。"])
+        XCTAssertEqual(reply.text, partials.last?.text)
+        XCTAssertEqual(reply.reasoning, "先准备偏好。\n\n说明如何确认。")
+        let restoredMessage = try JSONDecoder().decode(Message.self, from: JSONEncoder().encode(reply))
+        XCTAssertEqual(restoredMessage.reasoning, reply.reasoning)
+        XCTAssertEqual(restoredMessage.context, reply.text + "\n[memory pending] 喜欢一锅做饭")
         XCTAssertTrue(ReplyMarkdown.content(for: reply.text).renderHTML().contains("<strong>点一下</strong>"))
         let action = try XCTUnwrap(reply.actions.first)
         XCTAssertEqual(action.decision, .pending)
