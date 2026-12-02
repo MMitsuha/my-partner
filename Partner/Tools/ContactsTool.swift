@@ -62,6 +62,7 @@ final class ContactsTool {
     }
 
     nonisolated static let name = "search_contacts"
+    nonisolated static let listName = "list_contacts"
     nonisolated static let writeName = "propose_contact"
     nonisolated static let resultLimit = 10
     private static let readPreference = "contactsReadToolEnabled"
@@ -69,7 +70,7 @@ final class ContactsTool {
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let authorize: () async throws -> Bool
-    @ObservationIgnored private let find: (String) async throws -> [Match]
+    @ObservationIgnored private let find: (String?) async throws -> [Match]
     @ObservationIgnored private let write: (ContactChanges) async throws -> Void
 
     var isReadEnabled: Bool {
@@ -87,7 +88,7 @@ final class ContactsTool {
     }
 
     init(defaults: UserDefaults, authorize: @escaping () async throws -> Bool,
-         find: @escaping (String) async throws -> [Match], write: @escaping (ContactChanges) async throws -> Void) {
+         find: @escaping (String?) async throws -> [Match], write: @escaping (ContactChanges) async throws -> Void) {
         self.defaults = defaults
         self.authorize = authorize
         self.find = find
@@ -106,6 +107,17 @@ final class ContactsTool {
               let name = try Self.field(name, limit: 100) else {
             throw PartnerError("请提供要查找的联系人姓名。")
         }
+        return try await read(matchingName: name)
+    }
+
+    func list(arguments: String) async throws -> [Match] {
+        guard isReadEnabled else { throw Self.readDisabled }
+        guard let fields = (try? JSONSerialization.jsonObject(with: Data(arguments.utf8))) as? Item,
+              fields.isEmpty else { throw PartnerError("工具参数无效。") }
+        return try await read(matchingName: nil)
+    }
+
+    private func read(matchingName name: String?) async throws -> [Match] {
         try Task.checkCancellation()
         let authorized = try await authorize()
         try Task.checkCancellation()
@@ -200,22 +212,26 @@ private actor ContactsDatabase {
         return try await store.requestAccess(for: .contacts)
     }
 
-    func find(_ name: String) throws -> [ContactsTool.Match] {
+    func find(_ name: String?) throws -> [ContactsTool.Match] {
         let keys: [CNKeyDescriptor] = [
             CNContactFormatter.descriptorForRequiredKeys(for: .fullName),
             CNContactPhoneNumbersKey as CNKeyDescriptor,
             CNContactEmailAddressesKey as CNKeyDescriptor
         ]
         let request = CNContactFetchRequest(keysToFetch: keys)
-        request.predicate = CNContact.predicateForContacts(matchingName: name)
+        if let name { request.predicate = CNContact.predicateForContacts(matchingName: name) }
         request.sortOrder = .userDefault
         var matches: [ContactsTool.Match] = []
         try store.enumerateContacts(with: request) { contact, stop in
+            if Task.isCancelled {
+                stop.pointee = true
+                return
+            }
             matches.append(.init(id: contact.identifier,
                                  name: CNContactFormatter.string(from: contact, style: .fullName) ?? "",
                                  phones: contact.phoneNumbers.map { $0.value.stringValue },
                                  emails: contact.emailAddresses.map { $0.value as String }))
-            if matches.count > ContactsTool.resultLimit { stop.pointee = true }
+            if name != nil && matches.count > ContactsTool.resultLimit { stop.pointee = true }
         }
         return matches
     }

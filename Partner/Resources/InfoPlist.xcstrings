@@ -65,13 +65,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partner searches contacts by name and sends matches to the current model provider. It creates or updates contacts after you confirm."
+            "value" : "When you ask Partner to find or list contacts, it sends their names, phone numbers, and email addresses to the current model provider. It creates or updates contacts after you confirm."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partner 会按姓名查找联系人并将匹配结果发送给当前模型提供商，也会在你确认后新建或修改联系人。"
+            "value" : "Partner 会按你的请求查找或列出联系人，将姓名、电话和邮箱发送给当前模型提供商，并在你确认后新建或修改联系人。"
           }
         }
       }

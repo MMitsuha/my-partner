@@ -1743,12 +1743,12 @@
         }
       }
     },
-    "按姓名查找联系人时，匹配的姓名、电话和邮箱会发送给当前模型提供商。" : {
+    "查找或列出联系人时，Partner 会将结果中的姓名、电话和邮箱发送给当前模型提供商。列出全部联系人会发送所有获准访问的记录。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you look up a contact by name, matching names, phone numbers, and email addresses are sent to the current model provider."
+            "value" : "When you find or list contacts, Partner sends their names, phone numbers, and email addresses to the current model provider. Listing all contacts sends every record Partner can access."
           }
         }
       }

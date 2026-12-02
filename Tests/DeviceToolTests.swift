@@ -22,6 +22,21 @@ final class DeviceToolTests: XCTestCase {
         }
     }
 
+    @MainActor func testListContactsReturnsTheEntireAccessibleBookToBothProviders() async throws {
+        for api in [ProviderAPI.responses, .anthropic] {
+            let contacts = ContactsTool(defaults: try makeDefaults(), authorize: { true }, find: { name in
+                XCTAssertNil(name)
+                return (1...12).map { index in
+                    .init(id: "fixture-system-id-\(index)", name: "Example \(index)",
+                          phones: ["555-0100"], emails: ["example\(index)@example.com"])
+                }
+            }, write: { _ in XCTFail("Listing contacts must never write") })
+            contacts.isReadEnabled = true
+            let message = try await reply("list", api: api, contacts: contacts)
+            XCTAssertTrue(message.actions.isEmpty)
+        }
+    }
+
     @MainActor func testReadToolsReturnNoDataAfterRevocationOrPermissionDenial() async throws {
         let defaults = try makeDefaults()
         var location: LocationTool?
@@ -171,7 +186,9 @@ private final class DeviceToolEndpoint: URLProtocol {
             let tools = definitions.compactMap { $0["name"] as? String }
             let updating = prompt == "update" || prompt == "late-namesake"
             XCTAssertEqual(tools.contains("get_current_location"), prompt == "location")
-            XCTAssertEqual(tools.contains("search_contacts"), updating || ["search", "unknown"].contains(prompt))
+            let canReadContacts = updating || ["search", "list", "unknown"].contains(prompt)
+            XCTAssertEqual(tools.contains("search_contacts"), canReadContacts)
+            XCTAssertEqual(tools.contains("list_contacts"), canReadContacts)
             XCTAssertEqual(tools.contains("propose_contact"), updating || ["create", "unknown"].contains(prompt))
             if prompt == "create" && input.count == 1 {
                 let definition = try XCTUnwrap(definitions.first { $0["name"] as? String == "propose_contact" })
@@ -190,6 +207,15 @@ private final class DeviceToolEndpoint: URLProtocol {
                 let output = try XCTUnwrap(result?[anthropic ? "content" : "output"] as? String)
                 if prompt == "disabled" || prompt == "unknown" {
                     XCTAssertTrue(output.hasPrefix("Tool error:"))
+                } else if prompt == "list" {
+                    let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(output.utf8)) as? Item)
+                    let contacts = try XCTUnwrap(payload["contacts"] as? [Item])
+                    XCTAssertEqual(contacts.compactMap { $0["name"] as? String }, (1...12).map { "Example \($0)" })
+                    XCTAssertEqual(contacts.last?["phones"] as? [String], ["555-0100"])
+                    XCTAssertEqual(contacts.last?["emails"] as? [String], ["example12@example.com"])
+                    XCTAssertEqual(Set(contacts.compactMap { $0["id"] as? String }).count, 12)
+                    XCTAssertFalse(output.contains("fixture-system-id"))
+                    XCTAssertEqual(payload["truncated"] as? Bool, false)
                 } else if prompt == "location" {
                     let location = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(output.utf8)) as? Item)
                     XCTAssertEqual(location["latitude"] as? Double, 31.23)
@@ -224,6 +250,8 @@ private final class DeviceToolEndpoint: URLProtocol {
                     : ["output": [["type": "message", "content": [["type": "output_text", "text": "Done"]]]]]
             } else {
                 switch prompt {
+                case "list":
+                    response = try toolCall("list_contacts", with: [:], anthropic: anthropic)
                 case "search", "update", "late-namesake":
                     response = try toolCall("search_contacts", with: ["name": " Taylor "], anthropic: anthropic)
                 case "create":

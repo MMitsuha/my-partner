@@ -65,7 +65,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier("contactsWriteToolToggle")
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("按姓名查找联系人时，匹配的姓名、电话和邮箱会发送给当前模型提供商。")
+                    Text("查找或列出联系人时，Partner 会将结果中的姓名、电话和邮箱发送给当前模型提供商。列出全部联系人会发送所有获准访问的记录。")
                     Text("你确认后，Partner 才会新建或修改联系人。修改前需要先查找联系人。")
                 }
             }
