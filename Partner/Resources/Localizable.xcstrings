@@ -2092,6 +2092,76 @@
           }
         }
       }
+    },
+    "联网获取网页" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fetch Web Pages"
+          }
+        }
+      }
+    },
+    "需要网页内容时，Partner 会向该地址发起网络请求，并将读取的内容发送给当前模型提供商。仅支持公开的 http 或 https 地址，无法访问本机或局域网地址。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a request needs web content, Partner sends a network request to that address and shares what it reads with the current model provider. Only public http or https addresses are supported; local and private-network addresses can’t be reached."
+          }
+        }
+      }
+    },
+    "请先在 Partner 的设置中启用联网获取网页。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Fetch Web Pages in Partner settings first."
+          }
+        }
+      }
+    },
+    "请提供要读取的网页地址，仅支持 http 或 https 的公开地址。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the address of the page to read. Only public http or https addresses are supported."
+          }
+        }
+      }
+    },
+    "无法连接该网址，请检查网络后重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t connect to that address. Check the network and try again."
+          }
+        }
+      }
+    },
+    "网页内容超过大小限制，无法读取完整页面。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The page exceeds the size limit, so the full page couldn’t be read."
+          }
+        }
+      }
+    },
+    "读取网页时连接中断，请重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection dropped while reading the page. Please try again."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

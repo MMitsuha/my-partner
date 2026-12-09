@@ -17,6 +17,7 @@ final class PartnerStore {
     let calendarTool: CalendarTool
     let locationTool: LocationTool
     let contactsTool: ContactsTool
+    let fetchTool: FetchTool
     @ObservationIgnored private let credentials: CredentialStore
     var panel: Panel?
     var notice: String?
@@ -35,7 +36,7 @@ final class PartnerStore {
     private(set) var libraryLoadError: Error?
 
     init(file: URL? = nil, agent: ResponsesAgent = ResponsesAgent(), credentials: CredentialStore = CredentialStore(),
-         calendarTool: CalendarTool? = nil, contactsTool: ContactsTool? = nil,
+         calendarTool: CalendarTool? = nil, contactsTool: ContactsTool? = nil, fetchTool: FetchTool? = nil,
          makeSync: @escaping () throws -> any ConversationSyncing = { try CloudConversationSync() }) {
         self.makeSync = makeSync
         self.agent = agent
@@ -57,6 +58,7 @@ final class PartnerStore {
         self.calendarTool = calendarTool ?? CalendarTool(defaults: defaults)
         locationTool = LocationTool(defaults: defaults)
         self.contactsTool = contactsTool ?? ContactsTool(defaults: defaults)
+        self.fetchTool = fetchTool ?? FetchTool(defaults: defaults)
         let chat = Conversation()
         library = Library(conversations: [chat], selectedID: chat.id)
         loadLibrary()
@@ -388,7 +390,8 @@ final class PartnerStore {
             do {
                 var message = try await agent.reply(to: history, memories: memories, using: connection,
                                                     files: attachmentFiles, calendarTool: calendarTool,
-                                                    locationTool: locationTool, contactsTool: contactsTool) { writer.yield($0) }
+                                                    locationTool: locationTool, contactsTool: contactsTool,
+                                                    fetchTool: fetchTool) { writer.yield($0) }
                 try Task.checkCancellation()
                 message.id = pending.id
                 changeChat(chat.id) { $0.messages.append(message) }

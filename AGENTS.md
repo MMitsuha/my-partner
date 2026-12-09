@@ -17,7 +17,7 @@
 | 会话与附件 | `Partner/Conversations/` 下的 `Conversation.swift` 定义存储格式，`PartnerStore.swift` 管理状态、持久化和卡片确认，`AttachmentFiles.swift` 管理附件文件。读取旧数据时保留兼容性。 |
 | 提供商和凭据 | `Partner/Agent/Connection.swift` 管理端点、协议和钥匙串迁移。`Partner/Views/Providers/` 包含提供商编辑和模型选择界面。 |
 | 模型请求 | `Partner/Agent/` 下的 `ResponsesAgent.swift` 驱动工具循环，`ResponsesAgent+Transport.swift` 处理 HTTP 和流式响应，`AnthropicMessages.swift` 与 `ProviderTurn.swift` 处理协议差异。每轮使用发送时选定的连接。 |
-| 系统工具 | `Partner/Tools/` 存放提醒、日历、定位和通讯录的系统接口。工具开关在 `Partner/Views/SettingsView.swift`，权限说明和本地化文案在 `Partner/Resources/`。 |
+| 系统工具 | `Partner/Tools/` 存放提醒、日历、定位、通讯录和网页抓取的接口。工具开关在 `Partner/Views/SettingsView.swift`，权限说明和本地化文案在 `Partner/Resources/`。 |
 | 后台标题 | 标题任务按会话 ID 回写。切换会话或收到更新回复时，旧请求的结果不能覆盖新标题。 |
 
 记忆、提醒、新增日程和写入联系人的工具调用先生成待确认卡片，由用户确认后写入。测试提供商行为时使用模拟端点和测试用密钥，联系人测试使用虚构数据。

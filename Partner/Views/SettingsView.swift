@@ -10,7 +10,7 @@ struct SettingsView: View {
         #if os(macOS)
         form
             .formStyle(.grouped)
-            .frame(width: 460, height: 470)
+            .frame(width: 460, height: 540)
         #else
         NavigationStack {
             form
@@ -29,6 +29,7 @@ struct SettingsView: View {
         @Bindable var calendarTool = store.calendarTool
         @Bindable var locationTool = store.locationTool
         @Bindable var contactsTool = store.contactsTool
+        @Bindable var fetchTool = store.fetchTool
         return Form {
             Section {
                 Toggle(isOn: Binding(get: { store.syncEnabled }, set: store.setSyncEnabled)) {
@@ -69,6 +70,14 @@ struct SettingsView: View {
                 .accessibilityIdentifier("locationToolToggle")
             } footer: {
                 Text("需要当前位置时，Partner 会读取一次定位，并将坐标和精度发送给当前模型提供商。")
+            }
+            Section {
+                Toggle(isOn: $fetchTool.isEnabled) {
+                    Label("联网获取网页", systemImage: "globe")
+                }
+                .accessibilityIdentifier("fetchToolToggle")
+            } footer: {
+                Text("需要网页内容时，Partner 会向该地址发起网络请求，并将读取的内容发送给当前模型提供商。仅支持公开的 http 或 https 地址，无法访问本机或局域网地址。")
             }
             Section {
                 Toggle(isOn: $contactsTool.isReadEnabled) {
