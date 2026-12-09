@@ -1,6 +1,9 @@
 import Foundation
 import Observation
 import CloudKit
+#if os(iOS)
+import UIKit
+#endif
 
 enum Panel: String, Identifiable {
     case topics, memory, connection
@@ -25,12 +28,17 @@ final class PartnerStore {
     let reminderTool: ReminderTool
     let geofenceTool: GeofenceTool
     let webSearchTool: WebSearchTool
+    let replyNotifier: ReplyNotifier
     @ObservationIgnored private let credentials: CredentialStore
     var panel: Panel?
     var notice: String?
     private(set) var runningID: UUID?
     private(set) var partial: Message?
     private(set) var confirming = Set<UUID>()
+    @ObservationIgnored private var appIsActive = true
+    #if os(iOS)
+    @ObservationIgnored private var backgroundReservation = UIBackgroundTaskIdentifier.invalid
+    #endif
     @ObservationIgnored private var run: Task<Void, Never>?
     @ObservationIgnored private var titleTasks: [UUID: Task<Void, Never>] = [:]
     @ObservationIgnored private let makeSync: () throws -> any ConversationSyncing
@@ -49,7 +57,7 @@ final class PartnerStore {
          calendarTool: CalendarTool? = nil, contactsTool: ContactsTool? = nil, fetchTool: FetchTool? = nil,
          placeSearchTool: PlaceSearchTool? = nil, weatherTool: WeatherTool? = nil, healthTool: HealthTool? = nil,
          clipboardTool: ClipboardTool? = nil, reminderTool: ReminderTool? = nil,
-         geofenceTool: GeofenceTool? = nil, webSearchTool: WebSearchTool? = nil,
+         geofenceTool: GeofenceTool? = nil, webSearchTool: WebSearchTool? = nil, replyNotifier: ReplyNotifier? = nil,
          makeSync: @escaping () throws -> any ConversationSyncing = { try CloudConversationSync() }) {
         self.makeSync = makeSync
         self.agent = agent
@@ -79,6 +87,7 @@ final class PartnerStore {
         self.reminderTool = reminderTool ?? ReminderTool(defaults: defaults)
         self.geofenceTool = geofenceTool ?? GeofenceTool(defaults: defaults)
         self.webSearchTool = webSearchTool ?? WebSearchTool()
+        self.replyNotifier = replyNotifier ?? ReplyNotifier(defaults: defaults)
         let chat = Conversation()
         library = Library(conversations: [chat], selectedID: chat.id)
         loadLibrary()
@@ -430,6 +439,7 @@ final class PartnerStore {
                 runningID = nil
                 partial = nil
                 run = nil
+                endBackgroundReservation()
             }
             do {
                 var message = try await agent.reply(to: history, memories: memories, using: connection,
@@ -444,6 +454,7 @@ final class PartnerStore {
                 message.id = pending.id
                 changeChat(chat.id) { $0.messages.append(message) }
                 updateTitle(for: chat.id, using: connection)
+                notifyReply(for: chat, text: message.text)
             } catch {
                 if !Task.isCancelled { notice = error.localizedDescription }
             }
@@ -451,6 +462,36 @@ final class PartnerStore {
     }
 
     func stop() { run?.cancel() }
+
+    /// PartnerApp reports scene transitions. A reply finishing while the user is away from
+    /// its conversation earns a notification instead of an update nobody saw.
+    func setAppActive(_ active: Bool) { appIsActive = active }
+
+    /// iOS suspends the app shortly after it leaves the foreground. A reply still in flight
+    /// gets a short reserved window so it can finish and notify.
+    func appDidEnterBackground() {
+        #if os(iOS)
+        guard runningID != nil, backgroundReservation == .invalid else { return }
+        backgroundReservation = UIApplication.shared.beginBackgroundTask(withName: "Partner.reply") { [weak self] in
+            Task { @MainActor in self?.endBackgroundReservation() }
+        }
+        #endif
+    }
+
+    private func endBackgroundReservation() {
+        #if os(iOS)
+        guard backgroundReservation != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundReservation)
+        backgroundReservation = .invalid
+        #endif
+    }
+
+    private func notifyReply(for chat: Conversation, text: String) {
+        guard replyNotifier.isEnabled, !appIsActive || library.selectedID != chat.id else { return }
+        let body = ReplyNotifier.preview(of: text)
+        replyNotifier.post(title: chat.title,
+                           body: body.isEmpty ? String(localized: "回复已到达，打开 Partner 查看。") : body)
+    }
 
     private func updateTitle(for id: UUID, using connection: Connection) {
         guard let chat = library.conversations.first(where: { $0.id == id }) else { return }

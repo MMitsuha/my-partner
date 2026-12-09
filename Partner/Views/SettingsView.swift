@@ -28,6 +28,7 @@ struct SettingsView: View {
     }
 
     private var form: some View {
+        @Bindable var replyNotifier = store.replyNotifier
         @Bindable var calendarTool = store.calendarTool
         @Bindable var locationTool = store.locationTool
         @Bindable var contactsTool = store.contactsTool
@@ -53,6 +54,19 @@ struct SettingsView: View {
                 }
             } footer: {
                 Text("开启后，已有对话和已发送的附件会同步到当前 iCloud 账户。草稿和记忆仅保存在本机。")
+            }
+            Section {
+                Toggle(isOn: $replyNotifier.isEnabled) {
+                    Label("回复通知", systemImage: "bell.badge")
+                }
+                .accessibilityIdentifier("replyNotificationToggle")
+            } header: {
+                Text("后台运行")
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("发起请求后离开 app，进行中的回复会在后台继续运行一小段时间。")
+                    Text("回复到达时，如果你不在该对话中，Partner 会发送一条本地通知，内容为对话标题和回复摘要。首次开启会请求通知权限。")
+                }
             }
             Section {
                 Toggle(isOn: $calendarTool.isEnabled) {

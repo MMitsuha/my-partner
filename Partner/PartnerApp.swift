@@ -29,6 +29,8 @@ struct PartnerApp: App {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.retryLibraryLoad() }
             else { store.flushDraft() }
+            store.setAppActive(phase == .active)
+            if phase == .background { store.appDidEnterBackground() }
         }
         #if os(macOS)
         .defaultSize(width: 940, height: 700)

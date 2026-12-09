@@ -3182,6 +3182,56 @@
           }
         }
       }
+    },
+    "回复通知" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reply notifications"
+          }
+        }
+      }
+    },
+    "后台运行" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Background activity"
+          }
+        }
+      }
+    },
+    "发起请求后离开 app，进行中的回复会在后台继续运行一小段时间。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you leave the app while a request is running, the reply keeps running in the background for a short while."
+          }
+        }
+      }
+    },
+    "回复到达时，如果你不在该对话中，Partner 会发送一条本地通知，内容为对话标题和回复摘要。首次开启会请求通知权限。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a reply arrives and you are not viewing that conversation, Partner posts a local notification with the conversation title and a reply preview. Enabling this asks for notification permission."
+          }
+        }
+      }
+    },
+    "回复已到达，打开 Partner 查看。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reply has arrived. Open Partner to read it."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

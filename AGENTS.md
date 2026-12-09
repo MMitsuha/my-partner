@@ -19,6 +19,7 @@
 | 模型请求 | `Partner/Agent/` 下的 `ResponsesAgent.swift` 驱动工具循环，`ResponsesAgent+Transport.swift` 处理 HTTP 和流式响应，`AnthropicMessages.swift` 与 `ProviderTurn.swift` 处理协议差异。每轮使用发送时选定的连接。 |
 | 系统工具 | `Partner/Tools/` 存放提醒、日历、定位、通讯录、地点、天气、健康、剪贴板、地理围栏、网页搜索和网页抓取的接口。工具开关在 `Partner/Views/SettingsView.swift`，权限说明和本地化文案在 `Partner/Resources/`。 |
 | 后台标题 | 标题任务按会话 ID 回写。切换会话或收到更新回复时，旧请求的结果不能覆盖新标题。 |
+| 回复通知与后台运行 | 回复完成时，若用户不在前台或已切到其他对话，`Partner/Conversations/ReplyNotifier.swift` 发送一条本地通知（对话标题加回复摘要）。`PartnerStore` 在请求进行中进入后台时为 iOS 预留 `beginBackgroundTask` 时间。开关在设置的「后台运行」中，偏好仅存本机。 |
 
 记忆、提醒、本地通知、邮件草稿、剪贴板写入、地理围栏、日程和提醒的修改删除以及写入联系人的工具调用先生成待确认卡片，由用户确认后写入。需要引用已有日程或提醒的修改操作使用仅本轮有效的 token，系统标识符不发给模型。地理围栏保存在 `Library.geofences` 中，仅本机持久化，启用时需要「始终」位置权限。测试提供商行为时使用模拟端点和测试用密钥，联系人测试使用虚构数据。
 
