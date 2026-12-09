@@ -253,12 +253,12 @@
         }
       }
     },
-    "你确认后，Partner 会将新日程添加到系统默认日历。" : {
+    "你确认后，Partner 会将新日程添加到系统默认日历。修改或删除日程同样需要你的确认。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "After you confirm, Partner adds the event to your default calendar."
+            "value" : "After you confirm, Partner adds the new event to your default calendar. Updating or deleting events also requires your confirmation."
           }
         }
       }
@@ -1833,12 +1833,12 @@
         }
       }
     },
-    "需要当前位置时，Partner 会读取一次定位，并将坐标和精度发送给当前模型提供商。" : {
+    "需要当前位置时，Partner 会读取一次定位，并将坐标、精度和尽力解析的地址发送给当前模型提供商。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When your request needs your current location, Partner gets a single location fix and sends the coordinates and accuracy to the current model provider."
+            "value" : "When your request needs your current location, Partner gets a single location fix and sends the coordinates, accuracy and a best-effort address to the current model provider."
           }
         }
       }
@@ -2189,6 +2189,996 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Custom prompts are attached to the system instructions of every reply. They stay on this device and aren’t synced with iCloud."
+          }
+        }
+      }
+    },
+    "读取提醒事项" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read Reminders"
+          }
+        }
+      }
+    },
+    "列出提醒时，提醒的标题和时间会发送给当前模型提供商。你确认后，Partner 才会完成或删除提醒。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When listing reminders, their titles and times are sent to the current model provider. Partner only completes or deletes reminders after you confirm."
+          }
+        }
+      }
+    },
+    "地点搜索" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place Search"
+          }
+        }
+      }
+    },
+    "天气查询" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weather"
+          }
+        }
+      }
+    },
+    "地点和天气" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Places and Weather"
+          }
+        }
+      }
+    },
+    "搜索地点或查询天气时，查询内容、位置和相关结果会发送给当前模型提供商。地点搜索和天气查询未提供坐标时会读取一次当前位置。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When searching places or querying weather, the query, location and related results are sent to the current model provider. Place search and weather read the current location once when no coordinates are given."
+          }
+        }
+      }
+    },
+    "天气数据来自 Apple WeatherKit。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weather data from Apple WeatherKit."
+          }
+        }
+      }
+    },
+    "读取健康数据" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read Health Data"
+          }
+        }
+      }
+    },
+    "首次读取时系统会请求健康权限。步数、睡眠和锻炼的汇总结果会发送给当前模型提供商。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The system asks for health permission on first read. Aggregated steps, sleep and workouts are sent to the current model provider."
+          }
+        }
+      }
+    },
+    "读取剪贴板" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read Clipboard"
+          }
+        }
+      }
+    },
+    "写入剪贴板" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write Clipboard"
+          }
+        }
+      }
+    },
+    "读取时，剪贴板文本（可能包含敏感信息）会发送给当前模型提供商。你确认后，Partner 才会用新文本覆盖剪贴板。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When reading, the clipboard text (which may contain sensitive information) is sent to the current model provider. Partner only overwrites the clipboard with new text after you confirm."
+          }
+        }
+      }
+    },
+    "请先在 Partner 的设置中启用地点搜索。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Place Search in Partner settings first."
+          }
+        }
+      }
+    },
+    "请提供要搜索的地点名称或关键词。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the place name or keywords to search for."
+          }
+        }
+      }
+    },
+    "center 需要是「纬度,经度」形式的坐标。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "center must be coordinates in “latitude,longitude” form."
+          }
+        }
+      }
+    },
+    "地点搜索没有返回结果，请重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The place search returned no results. Please try again."
+          }
+        }
+      }
+    },
+    "请在系统设置中允许 Partner 在使用期间访问位置，或提供具体坐标。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Partner to access your location while in use in system settings, or provide coordinates."
+          }
+        }
+      }
+    },
+    "请先在 Partner 的设置中启用天气查询。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Weather in Partner settings first."
+          }
+        }
+      }
+    },
+    "请提供地点名称或「纬度,经度」形式的坐标。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a place name or coordinates in “latitude,longitude” form."
+          }
+        }
+      }
+    },
+    "没有找到「%@」这个地点，请换个说法重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t find a place named “%@”. Try different wording."
+          }
+        }
+      }
+    },
+    "天气服务暂时不可用，请稍后重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The weather service is temporarily unavailable. Please try again later."
+          }
+        }
+      }
+    },
+    "请先在 Partner 的设置中启用健康数据读取。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Read Health Data in Partner settings first."
+          }
+        }
+      }
+    },
+    "请提供要读取的健康数据类型：steps、sleep 或 workouts。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the health data type to read: steps, sleep or workouts."
+          }
+        }
+      }
+    },
+    "days 需要是 1 到 30 之间的天数。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days must be between 1 and 30."
+          }
+        }
+      }
+    },
+    "此设备不支持读取步数。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t read step counts."
+          }
+        }
+      }
+    },
+    "此设备不支持读取睡眠。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t read sleep."
+          }
+        }
+      }
+    },
+    "健康数据授权失败，请稍后重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health data authorization failed. Please try again later."
+          }
+        }
+      }
+    },
+    "请在系统设置中允许 Partner 读取健康数据，然后重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Partner to read health data in system settings, then try again."
+          }
+        }
+      }
+    },
+    "请先在 Partner 的设置中启用读取剪贴板。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Read Clipboard in Partner settings first."
+          }
+        }
+      }
+    },
+    "请先在 Partner 的设置中启用写入剪贴板。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Write Clipboard in Partner settings first."
+          }
+        }
+      }
+    },
+    "请提供要写入剪贴板的文本。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the text to put on the clipboard."
+          }
+        }
+      }
+    },
+    "要写入剪贴板的文本过长或为空。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The clipboard text is empty or too long."
+          }
+        }
+      }
+    },
+    "剪贴板中没有文本。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There’s no text on the clipboard."
+          }
+        }
+      }
+    },
+    "剪贴板内容无效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The clipboard content is invalid."
+          }
+        }
+      }
+    },
+    "请先在 Partner 的设置中启用读取提醒事项。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Read Reminders in Partner settings first."
+          }
+        }
+      }
+    },
+    "请在系统设置中允许 Partner 访问提醒事项，然后重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Partner to access Reminders in system settings, then try again."
+          }
+        }
+      }
+    },
+    "找不到这条提醒，它可能已被修改或删除。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This reminder can’t be found. It may have been changed or deleted."
+          }
+        }
+      }
+    },
+    "提醒信息无效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reminder information is invalid."
+          }
+        }
+      }
+    },
+    "提醒操作无效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reminder action is invalid."
+          }
+        }
+      }
+    },
+    "请先列出提醒事项并选定要操作的提醒。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List reminders first and pick the reminder to act on."
+          }
+        }
+      }
+    },
+    "通知时间需要包含日期、时间和时区。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The notification time needs a date, time and time zone."
+          }
+        }
+      }
+    },
+    "通知缺少时间。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The notification is missing its time."
+          }
+        }
+      }
+    },
+    "通知时间已过，请重新提出。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That notification time has passed. Please propose a new one."
+          }
+        }
+      }
+    },
+    "请在系统设置中允许 Partner 发送通知，然后重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Partner to send notifications in system settings, then try again."
+          }
+        }
+      }
+    },
+    "请提供有效的收件人地址。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid recipient address."
+          }
+        }
+      }
+    },
+    "请提供收件人、主题或正文中的至少一项。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provide at least one of recipient, subject or body."
+          }
+        }
+      }
+    },
+    "邮件草稿" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail Draft"
+          }
+        }
+      }
+    },
+    "邮件内容无效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mail content is invalid."
+          }
+        }
+      }
+    },
+    "邮件地址无效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mail address is invalid."
+          }
+        }
+      }
+    },
+    "找不到这个日程，它可能已被删除或修改。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This event can’t be found. It may have been deleted or changed."
+          }
+        }
+      }
+    },
+    "日程标题无效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The event title is invalid."
+          }
+        }
+      }
+    },
+    "请提供要修改的标题、开始或结束时间。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provide a title, start or end time to change."
+          }
+        }
+      }
+    },
+    "时间需要包含日期、时间和时区。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The time needs a date, time and time zone."
+          }
+        }
+      }
+    },
+    "日程信息无效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The event information is invalid."
+          }
+        }
+      }
+    },
+    "日程操作无效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The event action is invalid."
+          }
+        }
+      }
+    },
+    "此设备暂不支持修改日程。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device doesn’t support updating events."
+          }
+        }
+      }
+    },
+    "此设备暂不支持删除日程。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device doesn’t support deleting events."
+          }
+        }
+      }
+    },
+    "请先列出日程并选定要操作的日程。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List events first and pick the event to act on."
+          }
+        }
+      }
+    },
+    "本地通知" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local Notification"
+          }
+        }
+      }
+    },
+    "修改日程" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Event"
+          }
+        }
+      }
+    },
+    "删除日程" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Event"
+          }
+        }
+      }
+    },
+    "完成提醒" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete Reminder"
+          }
+        }
+      }
+    },
+    "删除提醒" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Reminder"
+          }
+        }
+      }
+    },
+    "安排通知" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule Notification"
+          }
+        }
+      }
+    },
+    "打开邮件" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Mail"
+          }
+        }
+      }
+    },
+    "复制到剪贴板" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy to Clipboard"
+          }
+        }
+      }
+    },
+    "保存修改" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Changes"
+          }
+        }
+      }
+    },
+    "标记完成" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark Complete"
+          }
+        }
+      }
+    },
+    "收件人" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To"
+          }
+        }
+      }
+    },
+    "正文预览" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body Preview"
+          }
+        }
+      }
+    },
+    "地理围栏提醒" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geofence Reminders"
+          }
+        }
+      }
+    },
+    "开启时需要「始终」位置权限，仅用于在你设置到达或离开地点时发出本地通知。围栏数据只保存在本机。关闭开关会停止全部围栏监测。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turning this on requires Always location permission, used only to send a local notification when you arrive at or leave a place you configured. Geofences stay on this device. Turning the switch off stops all monitoring."
+          }
+        }
+      }
+    },
+    "网页搜索" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web Search"
+          }
+        }
+      }
+    },
+    "搜索引擎" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Engine"
+          }
+        }
+      }
+    },
+    "保存搜索设置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Search Settings"
+          }
+        }
+      }
+    },
+    "配置后模型可以调用 search_web 搜索网页。搜索词和结果摘要会发给所选搜索引擎和当前模型提供商。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once configured, the model can call search_web. Search terms and result summaries are sent to the chosen search engine and the current model provider."
+          }
+        }
+      }
+    },
+    "Key 保存在本机钥匙串。Brave 和 Tavily 都提供免费额度。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key is stored in this device’s keychain. Brave and Tavily both offer free tiers."
+          }
+        }
+      }
+    },
+    "请先在 Partner 的设置中配置网页搜索服务。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up the web search service in Partner settings first."
+          }
+        }
+      }
+    },
+    "请提供搜索关键词。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the search keywords."
+          }
+        }
+      }
+    },
+    "count 需要是 1 到 10 之间的数字。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "count must be between 1 and 10."
+          }
+        }
+      }
+    },
+    "无法连接搜索服务，请稍后重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t reach the search service. Please try again later."
+          }
+        }
+      }
+    },
+    "搜索服务返回 %@，请检查 API Key。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The search service returned %@. Check the API key."
+          }
+        }
+      }
+    },
+    "搜索服务返回的内容无法解析。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The search service returned unparseable content."
+          }
+        }
+      }
+    },
+    "API Key 无效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The API key is invalid."
+          }
+        }
+      }
+    },
+    "搜索服务地址无效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The search service address is invalid."
+          }
+        }
+      }
+    },
+    "请先在 Partner 的设置中启用地理围栏提醒。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Geofence Reminders in Partner settings first."
+          }
+        }
+      }
+    },
+    "请提供提醒内容。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the reminder text."
+          }
+        }
+      }
+    },
+    "请提供简短的提醒内容。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a short reminder text."
+          }
+        }
+      }
+    },
+    "请提供要监测的地点名称或地址。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the name or address of the place to watch."
+          }
+        }
+      }
+    },
+    "围栏范围需要是 100 到 5000 米之间的数字。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The fence radius must be between 100 and 5000 meters."
+          }
+        }
+      }
+    },
+    "event 需要是 enter 或 exit。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "event must be enter or exit."
+          }
+        }
+      }
+    },
+    "没有找到这个地点，请提供更具体的地址。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t find that place. Enter a more specific address."
+          }
+        }
+      }
+    },
+    "围栏信息无效。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The geofence information is invalid."
+          }
+        }
+      }
+    },
+    "开始监测" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Monitoring"
+          }
+        }
+      }
+    },
+    "地点" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place"
+          }
+        }
+      }
+    },
+    "地址" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address"
+          }
+        }
+      }
+    },
+    "触发" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trigger"
+          }
+        }
+      }
+    },
+    "到达时" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Arrival"
+          }
+        }
+      }
+    },
+    "离开时" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Departure"
           }
         }
       }

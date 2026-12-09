@@ -11,9 +11,10 @@ final class CalendarToolTests: XCTestCase {
                 XCTAssertEqual($1, ISO8601DateFormatter().date(from: "2026-12-03T00:00:00+08:00"))
                 return [
                     .init(title: "Fixture appointment", start: $0, end: $0.addingTimeInterval(3600),
-                          isAllDay: false, calendarName: "工作"),
+                          isAllDay: false, calendarName: "工作", identifier: "fixture-event-1"),
                     .init(title: "Fixture appointment", start: $0.addingTimeInterval(3600),
-                          end: $0.addingTimeInterval(7200), isAllDay: false, calendarName: "个人")
+                          end: $0.addingTimeInterval(7200), isAllDay: false, calendarName: "个人",
+                          identifier: "fixture-event-2")
                 ]
             }
             XCTAssertFalse(tool.isEnabled)

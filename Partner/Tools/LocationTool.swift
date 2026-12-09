@@ -8,6 +8,7 @@ final class LocationTool {
         let latitude: Double
         let longitude: Double
         let horizontalAccuracy: Double
+        var address: String? = nil
     }
 
     nonisolated static let name = "get_current_location"
@@ -45,11 +46,28 @@ final class LocationTool {
             let request = LocationRequest()
             self.request = request
             defer { self.request = nil }
-            fix = try await request.locate()
+            let located = try await request.locate()
+            fix = await Self.reverseGeocode(located)
         }
         try Task.checkCancellation()
         guard isEnabled else { throw Self.disabled }
         return String(decoding: try JSONEncoder().encode(fix), as: UTF8.self)
+    }
+
+    /// Best effort: a failed or slow geocode simply leaves the fix without an address.
+    private nonisolated static func reverseGeocode(_ fix: Fix) async -> Fix {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Fix, Never>) in
+            let geocoder = CLGeocoder()
+            geocoder.reverseGeocodeLocation(CLLocation(latitude: fix.latitude, longitude: fix.longitude)) { marks, error in
+                guard error == nil, let mark = marks?.first else { continuation.resume(returning: fix); return }
+                let parts = [mark.country, mark.administrativeArea, mark.locality, mark.subThoroughfare, mark.thoroughfare]
+                    .compactMap { $0?.trimmingCharacters(in: .whitespaces) }
+                    .filter { !$0.isEmpty }
+                continuation.resume(returning: Fix(latitude: fix.latitude, longitude: fix.longitude,
+                                                   horizontalAccuracy: fix.horizontalAccuracy,
+                                                   address: parts.isEmpty ? nil : parts.joined()))
+            }
+        }
     }
 }
 

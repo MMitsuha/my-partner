@@ -81,7 +81,7 @@ python3 script/build.py ios-simulator Debug
 
 测试 iCloud 时，在生成工程前将 `XCODE_DEVELOPMENT_TEAM` 设为自己的 Apple Developer Team ID。在 Apple Developer 中为 App ID 开启 iCloud / CloudKit，并关联 `iCloud.app.mypartner.native` 容器。使用自己的 App ID 和容器时，在 `project.yml` 中同时更新 `PRODUCT_BUNDLE_IDENTIFIER` 和 `PARTNER_CLOUD_IDENTIFIER`。在 Xcode 的 Signing & Capabilities 中为 iOS 和 macOS 准备包含该容器的描述文件，再在登录同一 iCloud 账户的两台设备上运行。
 
-发布前，在开发环境用一条带附件的对话验证上传和下载，然后在 CloudKit Console 将 `PartnerTopic`（`history` 为 Asset）和 `PartnerAttachment`（`file` 为 Asset，`topic` 为 Reference）的 schema 部署到生产环境。只需本地构建和核心测试时，可取消设置 `XCODE_DEVELOPMENT_TEAM`、`DEVELOPMENT_TEAM` 和 `TEAM` 后生成工程，Mac 版会使用本地签名。
+发布前，在开发环境用一条带附件的对话验证上传和下载，然后在 CloudKit Console 将 `PartnerTopic`（`history` 为 Asset）和 `PartnerAttachment`（`file` 为 Asset，`topic` 为 Reference）的 schema 部署到生产环境。使用天气查询或健康数据工具时，还需要在 Apple Developer 中为 App ID 开启 WeatherKit 和 HealthKit capability。只需本地构建和核心测试时，可取消设置 `XCODE_DEVELOPMENT_TEAM`、`DEVELOPMENT_TEAM` 和 `TEAM` 后生成工程，Mac 版会使用本地签名。
 
 </details>
 
@@ -93,7 +93,7 @@ iCloud 同步默认关闭。开启后，Partner 将已有话题的标题、消�
 
 发送消息时，当前话题的对话内容、附件、已保存的偏好和自定义提示词会发给所选的模型服务。每轮回复完成后，Partner 会向同一服务请求一个简短的标题，请求包含现有标题和最近最多四条消息的文字摘录。
 
-按姓名查找联系人时，最多会将 10 条匹配记录的姓名、电话和邮箱发给本轮使用的模型服务。请求列出所有联系人时，会一次发送所有获准访问的联系人的这些信息。
+按姓名查找联系人时，最多会将 10 条匹配记录的姓名、电话和邮箱发给本轮使用的模型服务。请求列出所有联系人时，会一次发送所有获准访问的联系人的这些信息。开启地点搜索、天气查询、健康数据或读取提醒事项后，对应的查询词和结果摘要（地点名称与坐标、温度与天气状况、步数/睡眠/锻炼汇总、提醒标题与时间）也会发给本轮使用的模型服务。网页搜索的 Key 保存在本机钥匙串，搜索词和结果摘要会发给所选搜索引擎和模型服务；地理围栏的地点和触发记录只保存在本机，仅用于发出本地通知。
 
 ## 项目文档
 

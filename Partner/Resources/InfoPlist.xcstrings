@@ -76,6 +76,47 @@
         }
       }
     },
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Privacy - Health Share Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Partner 会在你查询时读取步数、睡眠或锻炼记录的汇总，并将结果发送给当前模型提供商。"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Privacy - Local Network Usage Description",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partner connects to the model service you configured on your local network to fetch models and send chat requests."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partner 需要访问你配置的局域网模型服务，以获取模型列表并发送聊天请求。"
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription" : {
+      "comment" : "Privacy - Location Always and When In Use Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Partner 仅在你设置的地理围栏提醒中使用「始终」位置权限，在你到达或离开地点时发出本地通知。"
+          }
+        }
+      }
+    },
     "NSLocationUsageDescription" : {
       "comment" : "Privacy - Location Usage Description",
       "localizations" : {
@@ -106,23 +147,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partner 会在你的请求需要当前位置时获取一次定位，并将结果发送给当前模型提供商。"
-          }
-        }
-      }
-    },
-    "NSLocalNetworkUsageDescription" : {
-      "comment" : "Privacy - Local Network Usage Description",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partner connects to the model service you configured on your local network to fetch models and send chat requests."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partner 需要访问你配置的局域网模型服务，以获取模型列表并发送聊天请求。"
           }
         }
       }

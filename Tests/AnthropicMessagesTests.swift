@@ -120,7 +120,7 @@ final class AnthropicMessagesTests: XCTestCase {
         XCTAssertEqual(partials.first, ReplyProgress(reasoning: "先核对工具。"))
         XCTAssertEqual(reply.text, "操作待确认")
         XCTAssertEqual(reply.reasoning, "先核对工具。")
-        XCTAssertEqual(reply.actions.map(\.kind), [.memory, .reminder])
+        XCTAssertEqual(reply.actions.map(\.kind), [.memory, .reminder, .localNotification])
         let title = try await agent.conversationTitle(for: chat, using: connection)
         XCTAssertEqual(title, "旅行随记")
     }

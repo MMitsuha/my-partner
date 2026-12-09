@@ -11,8 +11,57 @@ enum Proposal: String, Codable {
     case calendarEvent = "calendar_event"
     case newContact = "new_contact"
     case updateContact = "update_contact"
+    case localNotification = "local_notification"
+    case mailDraft = "mail_draft"
+    case clipboardWrite = "clipboard_write"
+    case calendarUpdate = "calendar_update"
+    case calendarDelete = "calendar_delete"
+    case reminderDone = "reminder_done"
+    case reminderDelete = "reminder_delete"
+    case geofence
 }
 enum Decision: String, Codable { case pending, saved, dismissed, contactCreationUnverified }
+
+/// Changes proposed for an existing event. The target ID and original start are resolved
+/// from this turn's listing so the save can find the event again.
+struct CalendarChanges: Codable, Equatable, Sendable {
+    let targetID: String
+    let originalStart: Date
+    let title: String?
+    let start: Date?
+    let end: Date?
+}
+
+struct MailChanges: Codable, Equatable, Sendable {
+    let to: String?
+    let subject: String?
+    let body: String?
+}
+
+enum GeofenceEvent: String, Codable, CaseIterable, Sendable {
+    case enter, exit
+}
+
+/// A confirmed place to watch. Persisted with the library so monitoring survives restarts.
+struct Geofence: Codable, Equatable, Identifiable, Sendable {
+    var id = UUID()
+    var title: String
+    var name: String
+    var address: String?
+    var latitude: Double
+    var longitude: Double
+    var radius: Double
+    var event: GeofenceEvent
+}
+
+struct GeofenceChanges: Codable, Equatable, Sendable {
+    let name: String
+    let address: String?
+    let latitude: Double
+    let longitude: Double
+    let radius: Double
+    let event: GeofenceEvent
+}
 
 struct ActionDraft: Identifiable, Codable, Equatable {
     var id = UUID()
@@ -22,6 +71,10 @@ struct ActionDraft: Identifiable, Codable, Equatable {
     var endDate: Date?
     var contact: ContactChanges?
     var targetContactDetail: String?
+    var event: CalendarChanges?
+    var mail: MailChanges?
+    var reminderTargetID: String?
+    var geofence: GeofenceChanges?
     var decision: Decision = .pending
 }
 
@@ -84,6 +137,7 @@ struct Library: Codable {
     var cloud: CloudCheckpoint?
     var importedActions: Set<UUID>?
     var customPrompt: String?
+    var geofences: [Geofence]?
 }
 
 enum Opening: String, CaseIterable, Codable {

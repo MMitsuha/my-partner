@@ -11,5 +11,7 @@
     </dict>
     <key>NSLocalNetworkUsageDescription</key>
     <string>Partner 需要访问你配置的局域网模型服务，以获取模型列表并发送聊天请求。</string>
+    <key>NSHealthShareUsageDescription</key>
+    <string>Partner 会在你查询时读取步数、睡眠或锻炼记录的汇总，并将结果发送给当前模型提供商。</string>
 </dict>
 </plist>

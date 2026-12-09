@@ -66,6 +66,23 @@ struct MessageView: View {
                         }
                         .font(.subheadline)
                     }
+                    if let mail = action.mail {
+                        VStack(alignment: .leading, spacing: 4) {
+                            if let to = mail.to { LabeledContent("收件人") { Text(verbatim: to) } }
+                            if let body = mail.body { LabeledContent("正文预览") { Text(verbatim: body) } }
+                        }
+                        .font(.subheadline)
+                    }
+                    if let fence = action.geofence {
+                        VStack(alignment: .leading, spacing: 4) {
+                            LabeledContent("地点") { Text(verbatim: fence.name) }
+                            if let address = fence.address { LabeledContent("地址") { Text(verbatim: address) } }
+                            LabeledContent("触发") {
+                                Text(fence.event == .enter ? String(localized: "到达时") : String(localized: "离开时"))
+                            }
+                        }
+                        .font(.subheadline)
+                    }
                     decisionControls(for: action)
                 }
                 .padding(14).frame(maxWidth: .infinity, alignment: .leading)
@@ -123,18 +140,32 @@ private extension Proposal {
         switch self {
         case .memory: "记住的事"
         case .reminder: "提醒事项"
+        case .localNotification: "本地通知"
         case .calendarEvent: "日历日程"
+        case .calendarUpdate: "修改日程"
+        case .calendarDelete: "删除日程"
         case .newContact: "新建联系人"
         case .updateContact: "修改联系人"
+        case .mailDraft: "邮件草稿"
+        case .clipboardWrite: "剪贴板"
+        case .reminderDone: "完成提醒"
+        case .reminderDelete: "删除提醒"
+        case .geofence: "地理围栏提醒"
         }
     }
 
     var cardIcon: String {
         switch self {
         case .memory: "bookmark"
-        case .reminder: "bell"
-        case .calendarEvent: "calendar"
+        case .reminder, .reminderDone: "bell"
+        case .reminderDelete: "bell.slash"
+        case .localNotification: "bell.badge"
+        case .calendarEvent, .calendarUpdate: "calendar"
+        case .calendarDelete: "calendar.badge.minus"
         case .newContact, .updateContact: "person.crop.rectangle"
+        case .mailDraft: "envelope"
+        case .clipboardWrite: "doc.on.clipboard"
+        case .geofence: "mappin.circle"
         }
     }
 
@@ -142,9 +173,17 @@ private extension Proposal {
         switch self {
         case .memory: "记住"
         case .reminder: "添加到提醒事项"
+        case .localNotification: "安排通知"
         case .calendarEvent: "添加到日历"
+        case .calendarUpdate: "保存修改"
+        case .calendarDelete: "删除日程"
         case .newContact: "添加到通讯录"
         case .updateContact: "保存联系人"
+        case .mailDraft: "打开邮件"
+        case .clipboardWrite: "复制到剪贴板"
+        case .reminderDone: "标记完成"
+        case .reminderDelete: "删除提醒"
+        case .geofence: "开始监测"
         }
     }
 }

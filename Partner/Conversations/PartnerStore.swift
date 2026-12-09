@@ -18,6 +18,13 @@ final class PartnerStore {
     let locationTool: LocationTool
     let contactsTool: ContactsTool
     let fetchTool: FetchTool
+    let placeSearchTool: PlaceSearchTool
+    let weatherTool: WeatherTool
+    let healthTool: HealthTool
+    let clipboardTool: ClipboardTool
+    let reminderTool: ReminderTool
+    let geofenceTool: GeofenceTool
+    let webSearchTool: WebSearchTool
     @ObservationIgnored private let credentials: CredentialStore
     var panel: Panel?
     var notice: String?
@@ -29,7 +36,8 @@ final class PartnerStore {
     @ObservationIgnored private let makeSync: () throws -> any ConversationSyncing
     @ObservationIgnored private let agent: ResponsesAgent
     @ObservationIgnored private let file: URL
-    private let reminderTool = ReminderTool()
+    private let notificationTool = NotificationTool()
+    private let mailTool = MailTool()
     @ObservationIgnored private let saveQueue = DispatchQueue(label: "Partner.library.save")
     @ObservationIgnored private var draftSave: Task<Void, Never>?
     @ObservationIgnored private var promptSave: Task<Void, Never>?
@@ -39,6 +47,9 @@ final class PartnerStore {
 
     init(file: URL? = nil, agent: ResponsesAgent = ResponsesAgent(), credentials: CredentialStore = CredentialStore(),
          calendarTool: CalendarTool? = nil, contactsTool: ContactsTool? = nil, fetchTool: FetchTool? = nil,
+         placeSearchTool: PlaceSearchTool? = nil, weatherTool: WeatherTool? = nil, healthTool: HealthTool? = nil,
+         clipboardTool: ClipboardTool? = nil, reminderTool: ReminderTool? = nil,
+         geofenceTool: GeofenceTool? = nil, webSearchTool: WebSearchTool? = nil,
          makeSync: @escaping () throws -> any ConversationSyncing = { try CloudConversationSync() }) {
         self.makeSync = makeSync
         self.agent = agent
@@ -61,9 +72,17 @@ final class PartnerStore {
         locationTool = LocationTool(defaults: defaults)
         self.contactsTool = contactsTool ?? ContactsTool(defaults: defaults)
         self.fetchTool = fetchTool ?? FetchTool(defaults: defaults)
+        self.placeSearchTool = placeSearchTool ?? PlaceSearchTool(defaults: defaults)
+        self.weatherTool = weatherTool ?? WeatherTool(defaults: defaults)
+        self.healthTool = healthTool ?? HealthTool(defaults: defaults)
+        self.clipboardTool = clipboardTool ?? ClipboardTool(defaults: defaults)
+        self.reminderTool = reminderTool ?? ReminderTool(defaults: defaults)
+        self.geofenceTool = geofenceTool ?? GeofenceTool(defaults: defaults)
+        self.webSearchTool = webSearchTool ?? WebSearchTool()
         let chat = Conversation()
         library = Library(conversations: [chat], selectedID: chat.id)
         loadLibrary()
+        self.geofenceTool.sync(library.geofences ?? [])
         do { providers = try self.credentials.load() } catch { notice = error.localizedDescription }
     }
 
@@ -279,6 +298,12 @@ final class PartnerStore {
         }
     }
 
+    func setSearchSettings(_ provider: WebSearchTool.Provider, key: String) {
+        do {
+            try webSearchTool.setSettings(WebSearchTool.Settings(provider: provider, key: key))
+        } catch { notice = error.localizedDescription }
+    }
+
     // The prompt is stored as typed; replies trim it before attaching it to the instructions.
     func setCustomPrompt(_ text: String) {
         library.customPrompt = text.isEmpty ? nil : text
@@ -410,7 +435,11 @@ final class PartnerStore {
                 var message = try await agent.reply(to: history, memories: memories, using: connection,
                                                     files: attachmentFiles, calendarTool: calendarTool,
                                                     locationTool: locationTool, contactsTool: contactsTool,
-                                                    fetchTool: fetchTool, customPrompt: customPrompt) { writer.yield($0) }
+                                                    fetchTool: fetchTool, placeSearchTool: placeSearchTool,
+                                                    weatherTool: weatherTool, healthTool: healthTool,
+                                                    clipboardTool: clipboardTool, reminderTool: reminderTool,
+                                                    geofenceTool: geofenceTool, webSearchTool: webSearchTool,
+                                                    customPrompt: customPrompt) { writer.yield($0) }
                 try Task.checkCancellation()
                 message.id = pending.id
                 changeChat(chat.id) { $0.messages.append(message) }
@@ -467,6 +496,19 @@ final class PartnerStore {
                     await createContact(stored, messageID: messageID, chatID: chat.id)
                     return
                 case .updateContact: try await contactsTool.save(stored)
+                case .localNotification: try await notificationTool.save(stored)
+                case .mailDraft: try mailTool.save(stored)
+                case .clipboardWrite: try clipboardTool.save(stored)
+                case .calendarUpdate, .calendarDelete: try await calendarTool.apply(stored)
+                case .reminderDone: try await reminderTool.complete(stored)
+                case .reminderDelete: try await reminderTool.remove(stored)
+                case .geofence:
+                    guard let fence = stored.geofence else { throw PartnerError("围栏信息无效。") }
+                    let region = Geofence(id: stored.id, title: stored.title, name: fence.name,
+                                          address: fence.address, latitude: fence.latitude,
+                                          longitude: fence.longitude, radius: fence.radius, event: fence.event)
+                    library.geofences = (library.geofences ?? []).filter { $0.id != region.id } + [region]
+                    geofenceTool.add(region)
                 }
             }
             changeChat(chat.id) {
