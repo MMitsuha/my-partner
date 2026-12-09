@@ -10,7 +10,7 @@ struct SettingsView: View {
         #if os(macOS)
         form
             .formStyle(.grouped)
-            .frame(width: 460, height: 540)
+            .frame(width: 460, height: 680)
         #else
         NavigationStack {
             form
@@ -93,6 +93,17 @@ struct SettingsView: View {
                     Text("查找或列出联系人时，Partner 会将结果中的姓名、电话和邮箱发送给当前模型提供商。列出全部联系人会发送所有获准访问的记录。")
                     Text("你确认后，Partner 才会新建或修改联系人。修改前需要先查找联系人。")
                 }
+            }
+            Section {
+                TextField("给 Partner 的额外指令，例如希望它采用的语气或回复格式。",
+                          text: Binding(get: { store.library.customPrompt ?? "" }, set: store.setCustomPrompt),
+                          axis: .vertical)
+                    .lineLimit(3...8)
+                    .accessibilityIdentifier("customPromptField")
+            } header: {
+                Text("自定义提示词")
+            } footer: {
+                Text("自定义提示词会附加到每轮对话的系统指令中，仅保存在本机，不会同步到 iCloud。")
             }
         }
     }

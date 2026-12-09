@@ -83,6 +83,7 @@ struct Library: Codable {
     var syncEnabled: Bool?
     var cloud: CloudCheckpoint?
     var importedActions: Set<UUID>?
+    var customPrompt: String?
 }
 
 enum Opening: String, CaseIterable, Codable {

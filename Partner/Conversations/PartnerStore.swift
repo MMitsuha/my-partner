@@ -32,7 +32,9 @@ final class PartnerStore {
     private let reminderTool = ReminderTool()
     @ObservationIgnored private let saveQueue = DispatchQueue(label: "Partner.library.save")
     @ObservationIgnored private var draftSave: Task<Void, Never>?
+    @ObservationIgnored private var promptSave: Task<Void, Never>?
     @ObservationIgnored private var hasUnsavedDraft = false
+    @ObservationIgnored private var hasUnsavedPrompt = false
     private(set) var libraryLoadError: Error?
 
     init(file: URL? = nil, agent: ResponsesAgent = ResponsesAgent(), credentials: CredentialStore = CredentialStore(),
@@ -130,11 +132,14 @@ final class PartnerStore {
         guard libraryLoadError == nil else { return false }
         draftSave?.cancel()
         draftSave = nil
+        promptSave?.cancel()
+        promptSave = nil
         do {
             // Any earlier background draft write must finish before this newer snapshot.
             let snapshot = library
             try saveQueue.sync { [file] in try Self.write(snapshot, to: file) }
             hasUnsavedDraft = false
+            hasUnsavedPrompt = false
             return true
         } catch {
             notice = String(localized: "本机保存失败：\(error.localizedDescription)")
@@ -148,7 +153,7 @@ final class PartnerStore {
     }
 
     func flushDraft() {
-        if hasUnsavedDraft { persist() }
+        if hasUnsavedDraft || hasUnsavedPrompt { persist() }
     }
 
     var syncEnabled: Bool { library.syncEnabled == true }
@@ -274,6 +279,19 @@ final class PartnerStore {
         }
     }
 
+    // The prompt is stored as typed; replies trim it before attaching it to the instructions.
+    func setCustomPrompt(_ text: String) {
+        library.customPrompt = text.isEmpty ? nil : text
+        hasUnsavedPrompt = true
+        promptSave?.cancel()
+        promptSave = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
+            guard let self, !Task.isCancelled else { return }
+            promptSave = nil
+            persist()
+        }
+    }
+
     func importAttachment(to chatID: UUID, load: @escaping (AttachmentFiles) async throws -> ChatAttachment) {
         guard importingAttachments.insert(chatID).inserted else { return }
         Task {
@@ -364,6 +382,7 @@ final class PartnerStore {
         }
         let history = chat.messages
         let memories = library.memories
+        let customPrompt = library.customPrompt
         let pending = Message(role: "assistant", text: "")
         runningID = chat.id
         partial = pending
@@ -391,7 +410,7 @@ final class PartnerStore {
                 var message = try await agent.reply(to: history, memories: memories, using: connection,
                                                     files: attachmentFiles, calendarTool: calendarTool,
                                                     locationTool: locationTool, contactsTool: contactsTool,
-                                                    fetchTool: fetchTool) { writer.yield($0) }
+                                                    fetchTool: fetchTool, customPrompt: customPrompt) { writer.yield($0) }
                 try Task.checkCancellation()
                 message.id = pending.id
                 changeChat(chat.id) { $0.messages.append(message) }

@@ -2162,6 +2162,36 @@
           }
         }
       }
+    },
+    "自定义提示词" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom Prompt"
+          }
+        }
+      }
+    },
+    "给 Partner 的额外指令，例如希望它采用的语气或回复格式。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra instructions for Partner, such as the tone or reply format you prefer."
+          }
+        }
+      }
+    },
+    "自定义提示词会附加到每轮对话的系统指令中，仅保存在本机，不会同步到 iCloud。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom prompts are attached to the system instructions of every reply. They stay on this device and aren’t synced with iCloud."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
